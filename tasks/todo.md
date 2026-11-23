@@ -9,9 +9,9 @@
 
 ## Phase 2: Data Engineering & Evaluation Core
 - [x] **Task 3:** EDA & Schema Inspection cho `SCM-LAB/ViQP` (`src/eda.py`)
-- [ ] **Task 4:** Leakage-Free Dataset Builder & BM25 Hard Negative Mining (`src/dataset_builder.py`)
-- [ ] **Task 5:** Evaluation Engine + Zero-shot Baseline (`src/evaluate.py`)
-- [ ] **Checkpoint 2:** Data & Baseline Verified (0% leakage + có mốc Zero-shot)
+- [x] **Task 4:** Leakage-Free Dataset Builder & BM25 Hard Negative Mining (`src/dataset_builder.py`)
+- [x] **Task 5:** Evaluation Engine + Zero-shot Baseline (`src/evaluate.py`)
+- [x] **Checkpoint 2:** Data & Baseline Verified (0% leakage + có mốc Zero-shot)
 
 ## Phase 3: SBERT Fine-tuning & Vector Search Pipeline
 - [ ] **Task 6:** SBERT Fine-tuning Pipeline trên RTX 4050 6 GB (`src/train_sbert.py`)
