@@ -1,0 +1,31 @@
+# Python & Virtual Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Data & Model Artifacts (large/generated files)
+data/
+artifacts/
+*.faiss
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.parquet
+
+# Environment & Secrets
+.env
+.env.*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

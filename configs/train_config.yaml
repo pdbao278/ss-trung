@@ -1,0 +1,48 @@
+seed: 42
+
+dataset:
+  name: "SCM-LAB/ViQP"
+  source_column: "question"
+  target_column: "paraphrase"
+  val_ratio: 0.12
+  hard_negatives_per_positive: 1
+  eval_negatives_per_positive: 1
+  eval_hard_negative_ratio: 0.5
+  bm25_top_k: 20
+  bm25_skip_top_n: 0
+  processed_dir: "data/processed"
+
+preprocessing:
+  use_word_segmentation: true
+  lowercase: false
+  prefix: ""
+  tokenizer_backend: "auto"  # "pyvi", "underthesea", or "auto"
+
+model:
+  backbone_name: "bkai-foundation-models/vietnamese-bi-encoder"
+  max_seq_length: 128
+  output_dir: "artifacts/model"
+  best_model_dir: "artifacts/model/best"
+
+training:
+  epochs: 3
+  batch_size: 64
+  mini_batch_size: 16
+  learning_rate: 2.0e-5
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  bf16: true
+  fp16: false
+  eval_steps: 200
+  save_total_limit: 2
+
+evaluation:
+  batch_size: 64
+  threshold_path: "artifacts/threshold.json"
+  reports_dir: "reports"
+  retrieval_ks: [1, 5, 10]
+  error_sample_size: 20
+
+indexing:
+  index_dir: "artifacts/faiss_index"
+  default_top_k: 5
