@@ -178,3 +178,41 @@ def test_evaluate_with_encoder_and_markdown_rendering() -> None:
     comp_md = _render_comparison_markdown(zero_shot_payload, trained_payload)
     assert "Zero-shot" in comp_md
     assert "Fine-tuned" in comp_md
+
+
+def test_evaluate_edge_cases_and_validation() -> None:
+    encoder = FakeEncoder(dim=16)
+
+    with pytest.raises(ValueError, match="equal length"):
+        compute_pairwise_cosine_scores(encoder, ["a"], ["b", "c"])
+
+    empty_scores = compute_pairwise_cosine_scores(encoder, [], [])
+    assert empty_scores.size == 0
+
+    with pytest.raises(ValueError, match="empty scores"):
+        find_best_threshold([], [])
+
+    thr, f1 = find_best_threshold([0.8, 0.9], [1, 1])
+    assert thr == pytest.approx(0.5)
+    assert f1 == pytest.approx(1.0)
+
+    empty_ret = compute_retrieval_metrics(np.empty((0, 3), dtype=np.float32), [], ks=[1, 5])
+    assert empty_ret == {"recall@1": 0.0, "recall@5": 0.0, "mrr@10": 0.0}
+
+    singleton_ret = compute_retrieval_metrics(
+        np.array([[1.0, 0.0], [0.0, 1.0]], dtype=np.float32), [0, 1], ks=[1]
+    )
+    assert singleton_ret == {"recall@1": 0.0, "mrr@10": 0.0}
+
+    with pytest.raises(ValueError, match="same number of rows"):
+        compute_retrieval_metrics(np.eye(2, dtype=np.float32), [0, 1, 2], ks=[1])
+
+    empty_errs = extract_error_samples(pd.DataFrame(), np.empty(0), threshold=0.5, limit=5)
+    assert empty_errs == {"false_positives": [], "false_negatives": []}
+
+
+def test_run_evaluation_rejects_invalid_mode(tmp_path: Path) -> None:
+    from src.evaluate import run_evaluation
+
+    with pytest.raises(ValueError, match="zero-shot"):
+        run_evaluation(tmp_path / "missing.yaml", mode="invalid")

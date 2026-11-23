@@ -147,10 +147,8 @@ def mine_bm25_hard_negatives(
             if question_to_cluster[questions[i]] != anchor_cluster and scores[i] > 0.0
         ]
 
-        if len(cross_cluster) > bm25_skip_top_n:
-            pool = cross_cluster[bm25_skip_top_n : bm25_skip_top_n + bm25_top_k]
-        else:
-            pool = cross_cluster[:bm25_top_k]
+        skipped = set(cross_cluster[:bm25_skip_top_n]) if bm25_skip_top_n > 0 else set()
+        pool = cross_cluster[bm25_skip_top_n : bm25_skip_top_n + bm25_top_k]
 
         chosen: list[str] = []
         if pool:
@@ -159,8 +157,16 @@ def mine_bm25_hard_negatives(
 
         if len(chosen) < num_negatives:
             fallback_candidates = [
-                q for q in questions if question_to_cluster[q] != anchor_cluster and q not in chosen
+                q
+                for q in questions
+                if question_to_cluster[q] != anchor_cluster and q not in chosen and q not in skipped
             ]
+            if not fallback_candidates:
+                fallback_candidates = [
+                    q
+                    for q in questions
+                    if question_to_cluster[q] != anchor_cluster and q not in chosen
+                ]
             if fallback_candidates:
                 needed = min(num_negatives - len(chosen), len(fallback_candidates))
                 picked = rng.choice(len(fallback_candidates), size=needed, replace=False)

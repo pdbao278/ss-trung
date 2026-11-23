@@ -225,3 +225,77 @@ def test_build_datasets_saves_and_reloads_parquet_files(tmp_path) -> None:
     # With eval_hard_negative_ratio=0.5, both hard_bm25 and random negatives should appear
     test_types = set(bundle.test_pairs["pair_type"])
     assert {"positive", "hard_bm25", "random"}.issubset(test_types)
+
+
+def test_mine_bm25_hard_negatives_strictly_skips_top_n_even_when_pool_is_small() -> None:
+    questions = [
+        "Giá điện thoại iPhone 15 tại Hà Nội?",  # cluster 0
+        "Chi phí iPhone 15 Hà Nội?",  # cluster 0
+        "Giá điện thoại iPhone 15 tại Đà Nẵng?",  # cluster 1 (top-1 cross-cluster BM25 match!)
+        "Cách nấu phở bò truyền thống?",  # cluster 2 (0 lexical overlap with anchor)
+    ]
+    clusters = {questions[0]: 0, questions[1]: 0, questions[2]: 1, questions[3]: 2}
+    tokenized = {q: q.lower().split() for q in questions}
+
+    negatives = mine_bm25_hard_negatives(
+        anchors=[questions[0]],
+        questions=questions,
+        question_to_cluster=clusters,
+        tokenized_questions=tokenized,
+        num_negatives=1,
+        bm25_top_k=5,
+        bm25_skip_top_n=1,
+        seed=42,
+    )
+
+    # Top-1 BM25 match (questions[2]) must be skipped when bm25_skip_top_n=1
+    assert negatives[questions[0]] == [questions[3]]
+
+
+def test_mine_bm25_hard_negatives_returns_empty_lists_when_num_negatives_zero() -> None:
+    assert mine_bm25_hard_negatives(["Q1"], ["Q1"], {"Q1": 0}, {"Q1": ["q1"]}, 0, 5, 0, 42) == {
+        "Q1": []
+    }
+
+
+def test_split_clusters_raises_with_fewer_than_two_clusters() -> None:
+    with pytest.raises(ValueError, match="at least 2 clusters"):
+        split_clusters([0, 0], val_ratio=0.2, seed=42)
+
+
+def test_build_datasets_without_hard_negatives_outputs_pair_columns(tmp_path) -> None:
+    prep = _make_preprocessor()
+    cfg = DatasetConfig(
+        name="SCM-LAB/ViQP",
+        source_column="source",
+        target_column="target",
+        val_ratio=0.35,
+        hard_negatives_per_positive=0,
+        eval_negatives_per_positive=1,
+        eval_hard_negative_ratio=0.0,
+        bm25_top_k=5,
+        bm25_skip_top_n=0,
+        processed_dir=str(tmp_path),
+    )
+    raw_train = [
+        ("Câu A1?", "Câu A2?"),
+        ("Câu B1?", "Câu B2?"),
+        ("Câu C1?", "Câu C2?"),
+        ("Câu D1?", "Câu D2?"),
+        ("Câu E1?", "Câu E2?"),
+        ("Câu F1?", "Câu F2?"),
+    ]
+    raw_test = [
+        ("Câu T1?", "Câu T2?"),
+        ("Câu U1?", "Câu U2?"),
+    ]
+
+    bundle = build_datasets_from_pairs(raw_train, raw_test, cfg, prep, seed=42)
+    assert list(bundle.train_triplets.columns) == [
+        "anchor",
+        "positive",
+        "raw_anchor",
+        "raw_positive",
+        "cluster_id",
+    ]
+    assert set(bundle.test_pairs["pair_type"]) == {"positive", "random"}

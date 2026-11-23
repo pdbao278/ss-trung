@@ -149,6 +149,11 @@ def compute_retrieval_metrics(
     """Compute Recall@K (any same-cluster hit in top-K) and MRR@10 for duplicate retrieval."""
     embs = np.asarray(embeddings, dtype=np.float32)
     clusters = np.asarray(cluster_ids, dtype=np.int64)
+    if embs.ndim != 2 or embs.shape[0] != clusters.shape[0]:
+        raise ValueError(
+            f"embeddings ({embs.shape}) and cluster_ids ({clusters.shape}) "
+            "must have the same number of rows."
+        )
     n = embs.shape[0]
     if n == 0:
         metrics = {f"recall@{k}": 0.0 for k in ks}

@@ -101,3 +101,108 @@ def test_render_eda_markdown_contains_key_sections_and_writes_file(tmp_path: Pat
     assert "Test" in content
     assert "Overlap" in content
     assert "| Chỉ số | Giá trị |\n| :--- | ---: |" in content
+
+
+def test_infer_pair_columns_falls_back_when_all_columns_are_meta_names() -> None:
+    assert infer_pair_columns(["id", "label"], "question", "paraphrase") == ("id", "label")
+
+
+def test_compute_eda_stats_handles_none_values_and_repeated_self_duplicates() -> None:
+    train_pairs = [
+        (None, "Hợp lệ?"),
+        ("C?", "C?"),
+        ("C?", "C?"),
+    ]
+    report = compute_eda_stats(train_pairs, [])
+    assert report.train.num_rows == 3
+    assert report.train.num_empty_or_null == 1
+    assert report.train.num_self_duplicates == 2
+    assert report.train.num_exact_pair_duplicates == 1
+
+
+def test_run_eda_end_to_end_with_mocked_dataset(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import sys
+    import types
+
+    import yaml
+
+    from src.eda import run_eda
+
+    cfg_path = tmp_path / "cfg.yaml"
+    cfg_path.write_text(
+        yaml.safe_dump(
+            {
+                "seed": 42,
+                "dataset": {
+                    "name": "fake/viqp",
+                    "source_column": "source",
+                    "target_column": "target",
+                    "val_ratio": 0.2,
+                    "hard_negatives_per_positive": 1,
+                    "eval_negatives_per_positive": 1,
+                    "eval_hard_negative_ratio": 0.5,
+                    "bm25_top_k": 5,
+                    "bm25_skip_top_n": 0,
+                    "processed_dir": str(tmp_path / "proc"),
+                },
+                "preprocessing": {
+                    "use_word_segmentation": False,
+                    "lowercase": False,
+                    "prefix": "",
+                    "tokenizer_backend": "auto",
+                },
+                "model": {
+                    "backbone_name": "bkai-foundation-models/vietnamese-bi-encoder",
+                    "max_seq_length": 128,
+                    "output_dir": str(tmp_path / "out"),
+                    "best_model_dir": str(tmp_path / "best"),
+                },
+                "training": {
+                    "epochs": 1,
+                    "batch_size": 8,
+                    "mini_batch_size": 4,
+                    "learning_rate": 2e-5,
+                    "warmup_ratio": 0.1,
+                    "weight_decay": 0.01,
+                    "bf16": False,
+                    "fp16": False,
+                    "eval_steps": 10,
+                    "save_total_limit": 1,
+                },
+                "evaluation": {
+                    "batch_size": 8,
+                    "threshold_path": str(tmp_path / "threshold.json"),
+                    "reports_dir": str(tmp_path / "reports"),
+                    "retrieval_ks": [1, 5],
+                    "error_sample_size": 5,
+                },
+                "indexing": {"index_dir": str(tmp_path / "idx"), "default_top_k": 5},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    class _FakeSplit:
+        column_names = ["source", "target"]
+
+        def __init__(self, rows: dict[str, list[str]]) -> None:
+            self._rows = rows
+
+        def __getitem__(self, key: str) -> list[str]:
+            return self._rows[key]
+
+    fake_ds = {
+        "train": _FakeSplit({"source": ["Hỏi 1?"], "target": ["Đáp 1?"]}),
+        "test": _FakeSplit({"source": ["Hỏi 2?"], "target": ["Đáp 2?"]}),
+    }
+    fake_datasets_mod = types.ModuleType("datasets")
+    fake_datasets_mod.load_dataset = lambda name: fake_ds
+    monkeypatch.setitem(sys.modules, "datasets", fake_datasets_mod)
+
+    out_dir = tmp_path / "eda_out"
+    report = run_eda(cfg_path, out_dir)
+    assert report.train.num_rows == 1
+    assert (out_dir / "viqp_eda_report.md").is_file()
+    assert (out_dir / "viqp_eda_summary.json").is_file()
