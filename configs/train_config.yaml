@@ -2,8 +2,8 @@ seed: 42
 
 dataset:
   name: "SCM-LAB/ViQP"
-  source_column: "question"
-  target_column: "paraphrase"
+  source_column: "source"
+  target_column: "target"
   val_ratio: 0.12
   hard_negatives_per_positive: 1
   eval_negatives_per_positive: 1
