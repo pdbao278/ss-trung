@@ -155,3 +155,84 @@ def test_load_config_rejects_invalid_tokenizer_backend(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="tokenizer_backend"):
         load_config(cfg_path)
+
+
+@pytest.mark.parametrize("bad_seed", [None, "42", 3.14, True, False])
+def test_load_config_rejects_invalid_or_boolean_seed(tmp_path: Path, bad_seed: Any) -> None:
+    raw = _base_config_dict()
+    if bad_seed is None:
+        del raw["seed"]
+    else:
+        raw["seed"] = bad_seed
+    cfg_path = _write_yaml(tmp_path, raw)
+
+    with pytest.raises(ValueError, match="seed"):
+        load_config(cfg_path)
+
+
+def test_load_config_rejects_non_mapping_yaml_root(tmp_path: Path) -> None:
+    cfg_path = tmp_path / "list.yaml"
+    cfg_path.write_text("- item1\n- item2\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="mapping"):
+        load_config(cfg_path)
+
+
+@pytest.mark.parametrize(
+    "missing_section",
+    ["dataset", "preprocessing", "model", "training", "evaluation", "indexing"],
+)
+def test_load_config_rejects_missing_section(tmp_path: Path, missing_section: str) -> None:
+    raw = _base_config_dict()
+    del raw[missing_section]
+    cfg_path = _write_yaml(tmp_path, raw)
+
+    with pytest.raises(ValueError, match=missing_section):
+        load_config(cfg_path)
+
+
+@pytest.mark.parametrize(
+    ("section", "field", "bad_value", "pattern"),
+    [
+        ("dataset", "hard_negatives_per_positive", -1, "hard_negatives_per_positive"),
+        ("dataset", "eval_negatives_per_positive", 0, "eval_negatives_per_positive"),
+        ("dataset", "bm25_top_k", 0, "bm25_top_k"),
+        ("dataset", "bm25_skip_top_n", -1, "bm25_skip_top_n"),
+        ("model", "backbone_name", "   ", "backbone_name"),
+        ("training", "epochs", 0, "epochs"),
+        ("training", "batch_size", 0, "batch_size"),
+        ("training", "mini_batch_size", 0, "mini_batch_size"),
+        ("training", "learning_rate", 0.0, "learning_rate"),
+        ("training", "warmup_ratio", -0.1, "warmup_ratio"),
+        ("training", "warmup_ratio", 1.5, "warmup_ratio"),
+        ("training", "eval_steps", 0, "eval_steps"),
+        ("training", "save_total_limit", 0, "save_total_limit"),
+        ("evaluation", "batch_size", 0, "evaluation.batch_size"),
+        ("evaluation", "retrieval_ks", [], "retrieval_ks"),
+        ("evaluation", "retrieval_ks", [1, 0, 5], "retrieval_ks"),
+        ("evaluation", "error_sample_size", -1, "error_sample_size"),
+        ("indexing", "default_top_k", 0, "default_top_k"),
+    ],
+)
+def test_load_config_rejects_invalid_field_values(
+    tmp_path: Path, section: str, field: str, bad_value: Any, pattern: str
+) -> None:
+    raw = _base_config_dict()
+    raw[section][field] = bad_value
+    cfg_path = _write_yaml(tmp_path, raw)
+
+    with pytest.raises(ValueError, match=pattern):
+        load_config(cfg_path)
+
+
+@pytest.mark.parametrize(("top_k", "skip_n"), [(10, 10), (10, 15)])
+def test_load_config_rejects_bm25_skip_greater_or_equal_top_k(
+    tmp_path: Path, top_k: int, skip_n: int
+) -> None:
+    raw = _base_config_dict()
+    raw["dataset"]["bm25_top_k"] = top_k
+    raw["dataset"]["bm25_skip_top_n"] = skip_n
+    cfg_path = _write_yaml(tmp_path, raw)
+
+    with pytest.raises(ValueError, match="bm25_skip_top_n"):
+        load_config(cfg_path)

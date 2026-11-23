@@ -41,8 +41,11 @@ class DatasetConfig:
             )
         if self.bm25_top_k < 1:
             raise ValueError(f"bm25_top_k must be >= 1, got {self.bm25_top_k}")
-        if self.bm25_skip_top_n < 0:
-            raise ValueError(f"bm25_skip_top_n must be >= 0, got {self.bm25_skip_top_n}")
+        if self.bm25_skip_top_n < 0 or self.bm25_skip_top_n >= self.bm25_top_k:
+            raise ValueError(
+                f"bm25_skip_top_n must be in [0, bm25_top_k={self.bm25_top_k}), "
+                f"got {self.bm25_skip_top_n}"
+            )
 
 
 @dataclass(frozen=True)
@@ -180,7 +183,7 @@ def load_config(path: str | Path) -> AppConfig:
     if not isinstance(raw, dict):
         raise ValueError(f"Config root must be a mapping, got {type(raw).__name__}")
 
-    if "seed" not in raw or not isinstance(raw["seed"], int):
+    if "seed" not in raw or isinstance(raw["seed"], bool) or not isinstance(raw["seed"], int):
         raise ValueError("Config must specify an integer 'seed'")
 
     return AppConfig(

@@ -82,7 +82,9 @@ class TextPreprocessor:
         if not cleaned:
             return ""
         if self.config.use_word_segmentation and self._tokenizer_fn is not None:
-            cleaned = self._tokenizer_fn(cleaned)
+            cleaned = _MULTISPACE_RE.sub(" ", self._tokenizer_fn(cleaned)).strip()
+            if not cleaned:
+                return ""
         if self.config.prefix:
             return f"{self.config.prefix}{cleaned}"
         return cleaned

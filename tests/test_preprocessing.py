@@ -141,3 +141,75 @@ def test_from_config_builds_working_preprocessor() -> None:
 def test_resolve_tokenizer_raises_for_unknown_backend() -> None:
     with pytest.raises(ValueError, match="Unsupported tokenizer_backend"):
         resolve_tokenizer("nonexistent")
+
+
+def test_resolve_tokenizer_underthesea_backend_delegates_with_text_format(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sys
+    import types
+
+    fake_module = types.ModuleType("underthesea")
+    fake_module.word_tokenize = lambda text, format="text": f"{format}:{text.replace(' ', '_')}"
+    monkeypatch.setitem(sys.modules, "underthesea", fake_module)
+
+    tok = resolve_tokenizer("underthesea")
+    assert tok("câu hỏi") == "text:câu_hỏi"
+
+
+def test_resolve_tokenizer_auto_falls_back_to_underthesea_when_pyvi_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import src.preprocessing as prep
+
+    def _missing_pyvi() -> object:
+        raise ImportError("pyvi missing")
+
+    monkeypatch.setattr(prep, "_load_pyvi_tokenizer", _missing_pyvi)
+    monkeypatch.setattr(prep, "_load_underthesea_tokenizer", lambda: lambda s: f"fallback:{s}")
+
+    tok = resolve_tokenizer("auto")
+    assert tok("câu hỏi") == "fallback:câu hỏi"
+
+
+def test_resolve_tokenizer_auto_raises_import_error_when_no_backend_installed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import src.preprocessing as prep
+
+    def _missing() -> object:
+        raise ImportError("not installed")
+
+    monkeypatch.setattr(prep, "_load_pyvi_tokenizer", _missing)
+    monkeypatch.setattr(prep, "_load_underthesea_tokenizer", _missing)
+
+    with pytest.raises(ImportError, match="No Vietnamese word tokenizer installed"):
+        resolve_tokenizer("auto")
+
+
+def test_process_normalizes_whitespace_after_tokenization() -> None:
+    preprocessor = TextPreprocessor(
+        PreprocessingConfig(
+            use_word_segmentation=True,
+            lowercase=False,
+            prefix="query: ",
+            tokenizer_backend="auto",
+        ),
+        tokenizer_fn=lambda text: f"  {text.replace(' ', '   ')}  ",
+    )
+
+    assert preprocessor.process("Câu hỏi mẫu") == "query: Câu hỏi mẫu"
+
+
+def test_process_returns_empty_string_if_tokenizer_produces_only_whitespace() -> None:
+    preprocessor = TextPreprocessor(
+        PreprocessingConfig(
+            use_word_segmentation=True,
+            lowercase=False,
+            prefix="query: ",
+            tokenizer_backend="auto",
+        ),
+        tokenizer_fn=lambda _: "   \t  ",
+    )
+
+    assert preprocessor.process("Câu hỏi mẫu") == ""
