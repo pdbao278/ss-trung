@@ -4,8 +4,8 @@
 
 ## Phase 1: Foundation & Vietnamese Preprocessing
 - [x] **Task 1:** Project Scaffold, Git Init, `.venv` & Config Loader (`src/config.py`)
-- [ ] **Task 2:** Vietnamese `TextPreprocessor` (`src/preprocessing.py`)
-- [ ] **Checkpoint 1:** Foundation Ready (`pytest`, `ruff`, GPU CUDA + tokenizer OK)
+- [x] **Task 2:** Vietnamese `TextPreprocessor` (`src/preprocessing.py`)
+- [x] **Checkpoint 1:** Foundation Ready (`pytest`, `ruff`, GPU CUDA + tokenizer OK)
 
 ## Phase 2: Data Engineering & Evaluation Core
 - [ ] **Task 3:** EDA & Schema Inspection cho `SCM-LAB/ViQP` (`src/eda.py`)
