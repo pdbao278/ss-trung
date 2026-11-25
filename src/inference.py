@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -53,6 +54,8 @@ class DuplicateDetector:
         threshold: float,
         reranker: RerankerProtocol | None = None,
     ) -> None:
+        if not math.isfinite(float(threshold)):
+            raise ValueError(f"threshold must be a finite number, got {threshold}")
         self.preprocessor = preprocessor
         self.encoder = encoder
         self.index = index
@@ -129,6 +132,8 @@ class DuplicateDetector:
         score = float(np.dot(embs[0], embs[1]))
 
         active_threshold = self.threshold if threshold is None else float(threshold)
+        if not math.isfinite(active_threshold):
+            raise ValueError(f"threshold must be a finite number, got {active_threshold}")
         return PairCheckResult(
             question_1=clean_1,
             question_2=clean_2,
@@ -169,6 +174,8 @@ class DuplicateDetector:
             raw_candidates = self.reranker.rerank(query, raw_candidates)
 
         active_threshold = self.threshold if threshold is None else float(threshold)
+        if not math.isfinite(active_threshold):
+            raise ValueError(f"threshold must be a finite number, got {active_threshold}")
         results: list[SearchCandidate] = []
         for cand in raw_candidates:
             score = float(cand["score"])
@@ -205,10 +212,12 @@ class DuplicateDetector:
             ),
             dtype=np.float32,
         )
+        reserved = {"id", "score", "raw_text", "processed_text"}
+        safe_meta = {k: v for k, v in (metadata or {}).items() if k not in reserved}
         item: dict[str, Any] = {
+            **safe_meta,
             "raw_text": raw_text,
             "processed_text": proc_text,
-            **(metadata or {}),
         }
         assigned_ids = self.index.add(emb, [item])
         return {"id": assigned_ids[0], **item}

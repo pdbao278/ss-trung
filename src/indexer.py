@@ -86,7 +86,7 @@ class FaissIndex:
         for score, idx in zip(scores[0].tolist(), indices[0].tolist(), strict=True):
             if idx < 0 or idx >= len(self.metadata):
                 continue
-            results.append({"id": int(idx), "score": float(score), **self.metadata[idx]})
+            results.append({**self.metadata[idx], "id": int(idx), "score": float(score)})
         return results
 
     def save(self, index_dir: str | Path) -> None:

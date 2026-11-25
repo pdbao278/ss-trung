@@ -71,7 +71,7 @@ def build_training_arguments(
         per_device_train_batch_size=cfg.training.batch_size,
         per_device_eval_batch_size=cfg.evaluation.batch_size,
         learning_rate=cfg.training.learning_rate,
-        warmup_ratio=cfg.training.warmup_ratio,
+        warmup_steps=cfg.training.warmup_ratio,
         weight_decay=cfg.training.weight_decay,
         bf16=use_bf16,
         fp16=use_fp16,

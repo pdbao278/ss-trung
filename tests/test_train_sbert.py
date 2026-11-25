@@ -86,3 +86,9 @@ def test_build_training_arguments_respects_config_and_cuda_flag(tmp_path: Path) 
     args_cpu = build_training_arguments(cfg, use_cuda=False, output_dir_override=tmp_path / "cpu")
     assert args_cpu.bf16 is False
     assert args_cpu.fp16 is False
+    assert args_cpu.warmup_steps == pytest.approx(cfg.training.warmup_ratio)
+
+
+def test_build_val_evaluator_rejects_missing_columns() -> None:
+    with pytest.raises(ValueError, match="missing required"):
+        build_val_evaluator(pd.DataFrame({"question1": ["a"], "label": [1]}), batch_size=8)
