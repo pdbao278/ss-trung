@@ -316,15 +316,23 @@ def _build_train_triplets(
     dataset_cfg: DatasetConfig,
     seed: int,
 ) -> pd.DataFrame:
+    from collections import Counter
+
     num_hard = dataset_cfg.hard_negatives_per_positive
     anchors = [src for src, _ in train_pairs]
+    anchor_counts = Counter(anchors)
+    max_freq = max(anchor_counts.values(), default=1)
+    pool_per_anchor = (
+        max(num_hard, min(dataset_cfg.bm25_top_k, max_freq * num_hard)) if num_hard > 0 else 0
+    )
+
     hard_negs_by_anchor = (
         mine_bm25_hard_negatives(
             anchors=anchors,
             questions=train_questions,
             question_to_cluster=question_to_cluster,
             tokenized_questions=tokenized_map,
-            num_negatives=max(num_hard, 1),
+            num_negatives=pool_per_anchor,
             bm25_top_k=dataset_cfg.bm25_top_k,
             bm25_skip_top_n=dataset_cfg.bm25_skip_top_n,
             seed=seed,
@@ -334,6 +342,7 @@ def _build_train_triplets(
     )
 
     rows: list[dict[str, object]] = []
+    anchor_offsets: dict[str, int] = {}
     for src, tgt in train_pairs:
         cluster_id = question_to_cluster[src]
         if num_hard == 0:
@@ -349,7 +358,12 @@ def _build_train_triplets(
             continue
 
         negs = hard_negs_by_anchor.get(src, [])
-        for neg in negs[:num_hard]:
+        if not negs:
+            continue
+        start_idx = anchor_offsets.get(src, 0)
+        anchor_offsets[src] = start_idx + num_hard
+        selected = [negs[(start_idx + offset) % len(negs)] for offset in range(num_hard)]
+        for neg in selected:
             rows.append(
                 {
                     "anchor": processed_map[src],

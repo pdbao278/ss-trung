@@ -216,3 +216,147 @@ def test_run_evaluation_rejects_invalid_mode(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="zero-shot"):
         run_evaluation(tmp_path / "missing.yaml", mode="invalid")
+
+
+def test_run_evaluation_trained_mode_raises_file_not_found_when_checkpoint_missing(
+    tmp_path: Path,
+) -> None:
+    import yaml
+
+    from src.evaluate import run_evaluation
+
+    proc_dir = tmp_path / "processed"
+    proc_dir.mkdir()
+    empty_pairs = pd.DataFrame(
+        {
+            "question1": ["a", "b"],
+            "question2": ["a2", "c"],
+            "raw_question1": ["a", "b"],
+            "raw_question2": ["a2", "c"],
+            "label": [1, 0],
+            "pair_type": ["positive", "random"],
+        }
+    )
+    empty_pairs.to_parquet(proc_dir / "val_pairs.parquet", index=False)
+    empty_pairs.to_parquet(proc_dir / "test_pairs.parquet", index=False)
+    pd.DataFrame(
+        {"processed_text": ["a", "a2", "b", "c"], "cluster_id": [0, 0, 1, 2], "split": ["test"] * 4}
+    ).to_parquet(proc_dir / "corpus.parquet", index=False)
+
+    cfg_path = tmp_path / "cfg.yaml"
+    cfg_path.write_text(
+        yaml.safe_dump(
+            {
+                "seed": 42,
+                "dataset": {
+                    "name": "SCM-LAB/ViQP",
+                    "source_column": "source",
+                    "target_column": "target",
+                    "val_ratio": 0.12,
+                    "hard_negatives_per_positive": 1,
+                    "eval_negatives_per_positive": 1,
+                    "eval_hard_negative_ratio": 0.5,
+                    "bm25_top_k": 5,
+                    "bm25_skip_top_n": 0,
+                    "processed_dir": str(proc_dir),
+                },
+                "preprocessing": {
+                    "use_word_segmentation": False,
+                    "lowercase": False,
+                    "prefix": "",
+                    "tokenizer_backend": "auto",
+                },
+                "model": {
+                    "backbone_name": "bkai-foundation-models/vietnamese-bi-encoder",
+                    "max_seq_length": 128,
+                    "output_dir": str(tmp_path / "model"),
+                    "best_model_dir": str(tmp_path / "missing_best_model"),
+                },
+                "training": {
+                    "epochs": 1,
+                    "batch_size": 8,
+                    "mini_batch_size": 4,
+                    "learning_rate": 2e-5,
+                    "warmup_ratio": 0.1,
+                    "weight_decay": 0.01,
+                    "bf16": False,
+                    "fp16": False,
+                    "eval_steps": 10,
+                    "save_total_limit": 1,
+                },
+                "evaluation": {
+                    "batch_size": 8,
+                    "threshold_path": str(tmp_path / "threshold.json"),
+                    "reports_dir": str(tmp_path / "reports"),
+                    "retrieval_ks": [1, 5],
+                    "error_sample_size": 5,
+                },
+                "indexing": {"index_dir": str(tmp_path / "idx"), "default_top_k": 5},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(FileNotFoundError, match="Trained model directory not found"):
+        run_evaluation(cfg_path, mode="trained")
+
+
+def test_render_single_eval_markdown_falls_back_when_raw_columns_missing() -> None:
+    df = pd.DataFrame(
+        {
+            "question1": ["câu hỏi A", "câu hỏi B"],
+            "question2": ["câu hỏi C", "câu hỏi D"],
+            "label": [0, 1],
+        }
+    )
+    scores = np.array([0.9, 0.2], dtype=np.float32)
+    errors = extract_error_samples(df, scores, threshold=0.5, limit=5)
+
+    payload = {
+        "mode": "zero-shot",
+        "model_path": "fake-model",
+        "val_pairwise": {
+            "threshold": 0.5,
+            "f1": 0.5,
+            "precision": 0.5,
+            "recall": 0.5,
+            "accuracy": 0.5,
+            "roc_auc": 0.5,
+            "pr_auc": 0.5,
+        },
+        "test_pairwise": {
+            "threshold": 0.5,
+            "f1": 0.5,
+            "precision": 0.5,
+            "recall": 0.5,
+            "accuracy": 0.5,
+            "roc_auc": 0.5,
+            "pr_auc": 0.5,
+        },
+        "test_retrieval": {"recall@1": 0.5, "mrr@10": 0.5},
+        "errors": errors,
+    }
+    md = _render_single_eval_markdown(payload)
+    assert "câu hỏi A" in md
+    assert "câu hỏi B" in md
+
+
+def test_compute_retrieval_metrics_chunked_matches_exact_ranking() -> None:
+    embs = np.array(
+        [
+            [1.0, 0.0, 0.0],
+            [0.95, 0.31, 0.0],
+            [0.70, 0.0, 0.71],
+            [0.0, 1.0, 0.0],
+            [0.0, 0.9, 0.43],
+        ],
+        dtype=np.float32,
+    )
+    clusters = np.array([1, 2, 1, 3, 3], dtype=np.int64)
+
+    full = compute_retrieval_metrics(embs, clusters, ks=[1, 2])
+    chunked = compute_retrieval_metrics(embs, clusters, ks=[1, 2], batch_size=2)
+
+    assert chunked["recall@1"] == pytest.approx(full["recall@1"])
+    assert chunked["recall@2"] == pytest.approx(full["recall@2"])
+    assert chunked["mrr@10"] == pytest.approx(full["mrr@10"])

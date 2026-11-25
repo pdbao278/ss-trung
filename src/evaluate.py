@@ -145,8 +145,12 @@ def compute_retrieval_metrics(
     embeddings: np.ndarray,
     cluster_ids: Sequence[int] | np.ndarray,
     ks: Sequence[int] = (1, 5, 10),
+    batch_size: int = 512,
 ) -> dict[str, float]:
     """Compute Recall@K (any same-cluster hit in top-K) and MRR@10 for duplicate retrieval."""
+    if batch_size <= 0:
+        raise ValueError(f"batch_size must be > 0, got {batch_size}")
+
     embs = np.asarray(embeddings, dtype=np.float32)
     clusters = np.asarray(cluster_ids, dtype=np.int64)
     if embs.ndim != 2 or embs.shape[0] != clusters.shape[0]:
@@ -164,12 +168,7 @@ def compute_retrieval_metrics(
     norms = np.where(norms == 0.0, 1.0, norms)
     embs = embs / norms
 
-    sim = embs @ embs.T
-    np.fill_diagonal(sim, -np.inf)
-
     max_k = min(max([*ks, 10]), max(n - 1, 1))
-    top_indices = np.argsort(-sim, axis=1)[:, :max_k]
-
     unique_clusters, counts = np.unique(clusters, return_counts=True)
     cluster_counts = dict(zip(unique_clusters.tolist(), counts.tolist(), strict=True))
 
@@ -177,22 +176,37 @@ def compute_retrieval_metrics(
     mrr_sum = 0.0
     valid_queries = 0
 
-    for row_idx in range(n):
-        c_id = int(clusters[row_idx])
-        if cluster_counts[c_id] < 2:
-            continue
-        valid_queries += 1
-        ranked_clusters = clusters[top_indices[row_idx]]
-        matches = ranked_clusters == c_id
+    for start in range(0, n, batch_size):
+        end = min(start + batch_size, n)
+        sim_chunk = embs[start:end] @ embs.T
+        row_offsets = np.arange(end - start)
+        col_indices = np.arange(start, end)
+        sim_chunk[row_offsets, col_indices] = -np.inf
 
-        for k in ks:
-            if np.any(matches[: min(k, max_k)]):
-                recall_hits[k] += 1
+        if max_k < n:
+            part_idx = np.argpartition(-sim_chunk, max_k - 1, axis=1)[:, :max_k]
+            part_scores = np.take_along_axis(sim_chunk, part_idx, axis=1)
+            order = np.argsort(-part_scores, axis=1)
+            top_indices = np.take_along_axis(part_idx, order, axis=1)
+        else:
+            top_indices = np.argsort(-sim_chunk, axis=1)[:, :max_k]
 
-        top_10_matches = matches[: min(10, max_k)]
-        if np.any(top_10_matches):
-            first_rank = int(np.argmax(top_10_matches)) + 1
-            mrr_sum += 1.0 / first_rank
+        for local_idx, row_idx in enumerate(range(start, end)):
+            c_id = int(clusters[row_idx])
+            if cluster_counts[c_id] < 2:
+                continue
+            valid_queries += 1
+            ranked_clusters = clusters[top_indices[local_idx]]
+            matches = ranked_clusters == c_id
+
+            for k in ks:
+                if np.any(matches[: min(k, max_k)]):
+                    recall_hits[k] += 1
+
+            top_10_matches = matches[: min(10, max_k)]
+            if np.any(top_10_matches):
+                first_rank = int(np.argmax(top_10_matches)) + 1
+                mrr_sum += 1.0 / first_rank
 
     if valid_queries == 0:
         metrics = {f"recall@{k}": 0.0 for k in ks}
@@ -226,7 +240,15 @@ def extract_error_samples(
 
     cols = [
         c
-        for c in ("raw_question1", "raw_question2", "pair_type", "label", "score")
+        for c in (
+            "raw_question1",
+            "raw_question2",
+            "question1",
+            "question2",
+            "pair_type",
+            "label",
+            "score",
+        )
         if c in work.columns
     ]
     return {
@@ -291,16 +313,15 @@ def _render_single_eval_markdown(payload: dict[str, object]) -> str:
         lines.extend(["", "## 3. Mẫu lỗi tiêu biểu trên Test"])
         lines.append("### False Positives (Báo trùng nhầm)")
         for item in fps:
-            lines.append(
-                f"- ({item['score']:.3f}, `{item.get('pair_type', '')}`) "
-                f'"{item["raw_question1"]}" vs "{item["raw_question2"]}"'
-            )
+            q1 = item.get("raw_question1") or item.get("question1", "")
+            q2 = item.get("raw_question2") or item.get("question2", "")
+            lines.append(f'- ({item["score"]:.3f}, `{item.get("pair_type", "")}`) "{q1}" vs "{q2}"')
         lines.append("")
         lines.append("### False Negatives (Bỏ sót trùng)")
         for item in fns:
-            lines.append(
-                f'- ({item["score"]:.3f}) "{item["raw_question1"]}" vs "{item["raw_question2"]}"'
-            )
+            q1 = item.get("raw_question1") or item.get("question1", "")
+            q2 = item.get("raw_question2") or item.get("question2", "")
+            lines.append(f'- ({item["score"]:.3f}) "{q1}" vs "{q2}"')
 
     return "\n".join(lines) + "\n"
 
@@ -423,6 +444,10 @@ def run_evaluation(config_path: str | Path, mode: str) -> dict[str, object]:
     test_corpus_df = corpus_df[corpus_df["split"] == "test"].reset_index(drop=True)
 
     model_path = cfg.model.backbone_name if mode == "zero-shot" else cfg.model.best_model_dir
+    if mode == "trained" and not Path(model_path).exists():
+        raise FileNotFoundError(
+            f"Trained model directory not found: {model_path}. Run training first."
+        )
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = SentenceTransformer(model_path, device=device)
     model.max_seq_length = cfg.model.max_seq_length

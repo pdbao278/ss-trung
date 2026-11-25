@@ -299,3 +299,43 @@ def test_build_datasets_without_hard_negatives_outputs_pair_columns(tmp_path) ->
         "cluster_id",
     ]
     assert set(bundle.test_pairs["pair_type"]) == {"positive", "random"}
+
+
+def test_train_triplets_diversifies_hard_negatives_across_shared_anchor(tmp_path) -> None:
+    prep = _make_preprocessor()
+    cfg = DatasetConfig(
+        name="SCM-LAB/ViQP",
+        source_column="source",
+        target_column="target",
+        val_ratio=0.15,
+        hard_negatives_per_positive=1,
+        eval_negatives_per_positive=1,
+        eval_hard_negative_ratio=0.5,
+        bm25_top_k=10,
+        bm25_skip_top_n=0,
+        processed_dir=str(tmp_path),
+    )
+    raw_train = [
+        # Cluster 0 has 1 shared anchor with 3 paraphrases
+        ("Học lập trình Python ở đâu?", "Nên học lập trình Python từ nguồn nào?"),
+        ("Học lập trình Python ở đâu?", "Tìm khóa học lập trình Python ở đâu?"),
+        ("Học lập trình Python ở đâu?", "Địa chỉ học lập trình Python uy tín?"),
+        # 6 other clusters with varying lexical overlap
+        ("Học lập trình Java ở đâu?", "Nên học lập trình Java từ nguồn nào?"),
+        ("Học lập trình C++ ở đâu?", "Nên học lập trình C++ từ nguồn nào?"),
+        ("Học lập trình Rust ở đâu?", "Nên học lập trình Rust từ nguồn nào?"),
+        ("Học lập trình Go ở đâu?", "Nên học lập trình Go từ nguồn nào?"),
+        ("Cách nấu phở bò Hà Nội?", "Công thức nấu phở bò chuẩn?"),
+        ("Cách nấu bún bò Huế?", "Công thức nấu bún bò chuẩn?"),
+    ]
+    raw_test = [
+        ("Thời tiết Hà Nội hôm nay?", "Hôm nay Hà Nội nắng hay mưa?"),
+        ("Thời tiết Đà Nẵng hôm nay?", "Hôm nay Đà Nẵng nắng hay mưa?"),
+    ]
+
+    bundle = build_datasets_from_pairs(raw_train, raw_test, cfg, prep, seed=42)
+    shared = bundle.train_triplets[
+        bundle.train_triplets["raw_anchor"] == "Học lập trình Python ở đâu?"
+    ]
+    assert len(shared) == 3
+    assert shared["raw_negative"].nunique() == 3
