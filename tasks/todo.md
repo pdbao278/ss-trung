@@ -20,7 +20,7 @@
 - [x] **Checkpoint 3:** Model & Search Engine Complete
 
 ## Phase 4: REST API, Streamlit Demo UI & Final QA
-- [ ] **Task 9:** FastAPI REST Service (`api/schemas.py`, `api/main.py`)
-- [ ] **Task 10:** Streamlit Demo UI (`app/client.py`, `app/demo.py`)
-- [ ] **Task 11:** End-to-End Indexing, Latency Benchmark & Final QA (`README.md`)
-- [ ] **Checkpoint 4:** Project Complete (Coverage $\ge$ 85%, latency `< 50 ms` GPU, clean Git)
+- [x] **Task 9:** FastAPI REST Service (`api/schemas.py`, `api/main.py`) — `tests/test_api.py` pass 9/9 (`api/` coverage 100%)
+- [x] **Task 10:** Streamlit Demo UI (`app/client.py`, `app/demo.py`) — `tests/test_demo_client.py` pass 4/4
+- [x] **Task 11:** End-to-End Indexing, Latency Benchmark & Final QA (`README.md`) — FAISS `13,391` vectors, GPU p95 `22.70 ms`, full suite pass `137/137` (`src` + `api` coverage `91%`), `ruff check` & `ruff format --check` pass `0` lỗi
+- [x] **Checkpoint 4:** Project Complete (Coverage $\ge$ 85% ✓, latency `< 50 ms` GPU ✓, clean Git ✓)
