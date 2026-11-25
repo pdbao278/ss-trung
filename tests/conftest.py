@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Sequence
 
+import faiss  # noqa: F401 - Load FAISS DLL before numpy/scipy/torch on Windows.
 import numpy as np
 import pytest
 

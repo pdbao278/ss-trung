@@ -1,0 +1,402 @@
+{
+  "mode": "trained",
+  "model_path": "artifacts/model/best",
+  "best_val_threshold": 0.5774723291397095,
+  "best_val_f1": 0.9899354838709676,
+  "val_pairwise": {
+    "threshold": 0.5774723291397095,
+    "f1": 0.9899354838709677,
+    "precision": 0.9881504379185987,
+    "recall": 0.9917269906928645,
+    "accuracy": 0.9899172699069286,
+    "roc_auc": 0.9973358150935366,
+    "pr_auc": 0.9957478678050942,
+    "num_pairs": 3868,
+    "num_positives": 1934,
+    "num_negatives": 1934
+  },
+  "test_pairwise": {
+    "threshold": 0.5774723291397095,
+    "f1": 0.9748424780389091,
+    "precision": 0.9643312101910828,
+    "recall": 0.9855854180228774,
+    "accuracy": 0.9745652376081093,
+    "roc_auc": 0.9977711349430478,
+    "pr_auc": 0.9975603687647389,
+    "num_pairs": 21506,
+    "num_positives": 10753,
+    "num_negatives": 10753
+  },
+  "test_retrieval": {
+    "recall@1": 0.997875166002656,
+    "recall@5": 0.99867197875166,
+    "recall@10": 0.999734395750332,
+    "mrr@10": 0.9983505132907523
+  },
+  "errors": {
+    "false_positives": [
+      {
+        "raw_question1": "Khối u có trọng lượng là bao nhiêu?",
+        "raw_question2": "Khối u có trọng lượng bao nhiêu?",
+        "question1": "Khối_u có trọng_lượng là bao_nhiêu ?",
+        "question2": "Khối_u có trọng_lượng bao_nhiêu ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.9926820397377014
+      },
+      {
+        "raw_question1": "Khối lượng của khối u là bao nhiêu?",
+        "raw_question2": "Khối lượng của khối u bao nhiêu?",
+        "question1": "Khối_lượng của khối_u là bao_nhiêu ?",
+        "question2": "Khối_lượng của khối_u bao_nhiêu ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.98658287525177
+      },
+      {
+        "raw_question1": "Khối u nặng bao nhiêu?",
+        "raw_question2": "Khối u có trọng lượng là bao nhiêu?",
+        "question1": "Khối_u nặng bao_nhiêu ?",
+        "question2": "Khối_u có trọng_lượng là bao_nhiêu ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.9528548717498779
+      },
+      {
+        "raw_question1": "Khối lượng của khối u là bao nhiêu?",
+        "raw_question2": "Khối u có khối lượng bao nhiêu?",
+        "question1": "Khối_lượng của khối_u là bao_nhiêu ?",
+        "question2": "Khối_u có khối_lượng bao_nhiêu ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.9183669090270996
+      },
+      {
+        "raw_question1": "Chất gì có nhiều trong quả thanh long?",
+        "raw_question2": "Các khoáng chất có trong thanh long là gì?",
+        "question1": "Chất gì có nhiều trong quả thanh_long ?",
+        "question2": "Các khoáng_chất có trong thanh_long là gì ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.9010686278343201
+      },
+      {
+        "raw_question1": "Các khoáng chất nào có trong thanh long?",
+        "raw_question2": "Chất gì có nhiều trong quả thanh long?",
+        "question1": "Các khoáng_chất nào có trong thanh_long ?",
+        "question2": "Chất gì có nhiều trong quả thanh_long ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8962990641593933
+      },
+      {
+        "raw_question1": "Các khoáng chất nào có trong thanh long?",
+        "raw_question2": "Trong quả thanh long chứa nhiều chất nào?",
+        "question1": "Các khoáng_chất nào có trong thanh_long ?",
+        "question2": "Trong quả thanh_long chứa nhiều chất nào ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8771160840988159
+      },
+      {
+        "raw_question1": "Sử dụng những gì cho nam giới tuổi chuẩn bị dậy thì và đang dậy thì để có thể tăng kích thước dương vật?",
+        "raw_question2": "Sử dụng gì để nam giới tuổi trưởng thành có thể tăng kích thước dương vật?",
+        "question1": "Sử_dụng những gì cho nam_giới tuổi chuẩn_bị dậy thì và đang dậy thì để có_thể tăng kích_thước dương_vật ?",
+        "question2": "Sử_dụng gì để nam_giới tuổi trưởng_thành có_thể tăng kích_thước dương_vật ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.86993008852005
+      },
+      {
+        "raw_question1": "Thanh long có chứa các khoáng chất gì?",
+        "raw_question2": "Quả thanh long có chứa nhiều chất gì?",
+        "question1": "Thanh_long có chứa các khoáng_chất gì ?",
+        "question2": "Quả thanh_long có chứa nhiều chất gì ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8565086722373962
+      },
+      {
+        "raw_question1": "Nam giới tuổi trưởng thành có thể sử dụng gì để tăng kích thước dương vật?",
+        "raw_question2": "Sử dụng những gì cho nam giới tuổi chuẩn bị dậy thì và đang dậy thì để có thể tăng kích thước dương vật?",
+        "question1": "Nam_giới tuổi trưởng_thành có_thể sử_dụng gì để tăng kích_thước dương_vật ?",
+        "question2": "Sử_dụng những gì cho nam_giới tuổi chuẩn_bị dậy thì và đang dậy thì để có_thể tăng kích_thước dương_vật ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8508332967758179
+      },
+      {
+        "raw_question1": "Thanh long có chứa các khoáng chất gì?",
+        "raw_question2": "Quả thanh long chứa nhiều chất gì?",
+        "question1": "Thanh_long có chứa các khoáng_chất gì ?",
+        "question2": "Quả thanh_long chứa nhiều chất gì ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8499150276184082
+      },
+      {
+        "raw_question1": "Con trai tuổi trưởng thành có thể sử dụng gì để tăng kích thước dương vật?",
+        "raw_question2": "Sử dụng những gì cho nam giới tuổi chuẩn bị dậy thì và đang dậy thì để có thể tăng kích thước dương vật?",
+        "question1": "Con_trai tuổi trưởng_thành có_thể sử_dụng gì để tăng kích_thước dương_vật ?",
+        "question2": "Sử_dụng những gì cho nam_giới tuổi chuẩn_bị dậy thì và đang dậy thì để có_thể tăng kích_thước dương_vật ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8407344818115234
+      },
+      {
+        "raw_question1": "Sử dụng gì để nam giới tuổi trưởng thành có thể tăng kích thước dương vật?",
+        "raw_question2": "Việc đến tuổi chuẩn bị dậy thì và đang dậy thì ở nam giới khi sử dụng những gì có thể tăng kích thước dương vật?",
+        "question1": "Sử_dụng gì để nam_giới tuổi trưởng_thành có_thể tăng kích_thước dương_vật ?",
+        "question2": "Việc đến tuổi chuẩn_bị dậy thì và đang dậy thì ở nam_giới khi sử_dụng những gì có_thể tăng kích_thước dương_vật ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8399620056152344
+      },
+      {
+        "raw_question1": "Thanh long có các khoáng chất gì?",
+        "raw_question2": "Chất gì có nhiều trong quả thanh long?",
+        "question1": "Thanh_long có các khoáng_chất gì ?",
+        "question2": "Chất gì có nhiều trong quả thanh_long ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8322446346282959
+      },
+      {
+        "raw_question1": "Mỗi lần xuất tinh một có thể cho ra khoảng bao nhiêu tinh trùng?",
+        "raw_question2": "Một người đàn ông xung mãn có thể bắn ra bao nhiêu tế bào tinh trùng trong một lần xuất tinh?",
+        "question1": "Mỗi lần xuất_tinh một có_thể cho ra khoảng bao_nhiêu tinh_trùng ?",
+        "question2": "Một người đàn_ông xung mãn có_thể bắn ra bao_nhiêu tế_bào tinh_trùng trong một lần xuất_tinh ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.831988513469696
+      },
+      {
+        "raw_question1": "Một người con trai trưởng thành khoẻ mạnh có thể giải phóng bao nhiêu tế bào tinh trùng trong một lần xuất tinh?",
+        "raw_question2": "Một lần xuất tinh một có thể xuất ra bao nhiêu tinh trùng?",
+        "question1": "Một người con_trai trưởng_thành khoẻ_mạnh có_thể giải_phóng bao_nhiêu tế_bào tinh_trùng trong một lần xuất_tinh ?",
+        "question2": "Một lần xuất_tinh một có_thể xuất ra bao_nhiêu tinh_trùng ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8298904299736023
+      },
+      {
+        "raw_question1": "Thanh long có các khoáng chất nào?",
+        "raw_question2": "Chất gì có nhiều trong quả thanh long?",
+        "question1": "Thanh_long có các khoáng_chất nào ?",
+        "question2": "Chất gì có nhiều trong quả thanh_long ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8298574686050415
+      },
+      {
+        "raw_question1": "Nam giới tuổi chuẩn bị dậy thì và đang dậy thì có thể sử dụng gì để tăng kích thước dương vật?",
+        "raw_question2": "Nam giới tuổi trưởng thành có thể sử dụng gì để tăng kích thước dương vật?",
+        "question1": "Nam_giới tuổi chuẩn_bị dậy thì và đang dậy thì có_thể sử_dụng gì để tăng kích_thước dương_vật ?",
+        "question2": "Nam_giới tuổi trưởng_thành có_thể sử_dụng gì để tăng kích_thước dương_vật ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8277263641357422
+      },
+      {
+        "raw_question1": "Mỗi lần xuất tinh một có thể tạo ra bao nhiêu tinh trùng?",
+        "raw_question2": "Một người đàn ông xung mãn có thể bắn ra bao nhiêu tế bào tinh trùng trong một lần xuất tinh?",
+        "question1": "Mỗi lần xuất_tinh một có_thể tạo ra bao_nhiêu tinh_trùng ?",
+        "question2": "Một người đàn_ông xung mãn có_thể bắn ra bao_nhiêu tế_bào tinh_trùng trong một lần xuất_tinh ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.827286958694458
+      },
+      {
+        "raw_question1": "Mỗi lần xuất tinh một có thể cho ra bao nhiêu tinh trùng?",
+        "raw_question2": "Một người đàn ông xung mãn có thể bắn ra bao nhiêu tế bào tinh trùng trong một lần xuất tinh?",
+        "question1": "Mỗi lần xuất_tinh một có_thể cho ra bao_nhiêu tinh_trùng ?",
+        "question2": "Một người đàn_ông xung mãn có_thể bắn ra bao_nhiêu tế_bào tinh_trùng trong một lần xuất_tinh ?",
+        "pair_type": "hard_bm25",
+        "label": 0,
+        "score": 0.8272498250007629
+      }
+    ],
+    "false_negatives": [
+      {
+        "raw_question1": "Sứa gồm những loại nào?",
+        "raw_question2": "Động vật sức gồm những loài nào?",
+        "question1": "Sứa gồm những loại nào ?",
+        "question2": "Động_vật sức gồm những loài nào ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.20055730640888214
+      },
+      {
+        "raw_question1": "Sứa gồm có những loại nào?",
+        "raw_question2": "Động vật sức gồm những loài nào?",
+        "question1": "Sứa gồm có những loại nào ?",
+        "question2": "Động_vật sức gồm những loài nào ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.20103788375854492
+      },
+      {
+        "raw_question1": "Sứa gồm loại nào?",
+        "raw_question2": "Động vật sức gồm những loài nào?",
+        "question1": "Sứa gồm loại nào ?",
+        "question2": "Động_vật sức gồm những loài nào ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.21271061897277832
+      },
+      {
+        "raw_question1": "Chương trình giúp phát hiện sớm và theo dõi điều gì?",
+        "raw_question2": "Người khám có được điều kiện thuận lợi gì từ chương trình?",
+        "question1": "Chương_trình giúp phát_hiện sớm và theo_dõi điều gì ?",
+        "question2": "Người khám có được điều_kiện thuận_lợi gì từ_chương_trình ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.22529330849647522
+      },
+      {
+        "raw_question1": "Chương trình giúp phát hiện sớm và theo dõi điều gì?",
+        "raw_question2": "Chương trình tạo điều kiện thuận lời gì cho người khám?",
+        "question1": "Chương_trình giúp phát_hiện sớm và theo_dõi điều gì ?",
+        "question2": "Chương_trình tạo điều_kiện thuận lời gì cho người khám ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.2288941740989685
+      },
+      {
+        "raw_question1": "Chương trình giúp phát hiện sớm và theo dõi điều gì?",
+        "raw_question2": "Người bệnh đến khám thì chương trình giúp ích gì cho họ?",
+        "question1": "Chương_trình giúp phát_hiện sớm và theo_dõi điều gì ?",
+        "question2": "Người_bệnh đến khám thì chương_trình giúp_ích gì cho họ ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.23334312438964844
+      },
+      {
+        "raw_question1": "Chương trình giúp phát hiện sớm và theo dõi điều gì?",
+        "raw_question2": "Người khám có được lợi ích gì từ chương trình?",
+        "question1": "Chương_trình giúp phát_hiện sớm và theo_dõi điều gì ?",
+        "question2": "Người khám có được lợi_ích gì từ_chương_trình ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.28206998109817505
+      },
+      {
+        "raw_question1": "Ung thư vòm họng được bác sĩ Việt cảnh báo như thế nào?",
+        "raw_question2": "Việc làm cần tránh để không bị mắc bệnh ung thư vòng họng?",
+        "question1": "Ung_thư vòm họng được bác_sĩ Việt cảnh_báo như thế_nào ?",
+        "question2": "Việc_làm cần tránh để không bị mắc bệnh ung_thư vòng họng ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.32126861810684204
+      },
+      {
+        "raw_question1": "Kết luận ban đầu được bác sĩ đưa ra cho ông là gì?",
+        "raw_question2": "Ông tường được xác định là trong tình trạng như thế nào?",
+        "question1": "Kết_luận ban_đầu được bác_sĩ đưa ra cho ông là gì ?",
+        "question2": "Ông tường được xác_định là trong tình_trạng như thế_nào ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.32370346784591675
+      },
+      {
+        "raw_question1": "Bác sĩ Hoàng Văn Quỳnh cho biết điều gì?",
+        "raw_question2": "Bác sĩ kết luận ra sao?",
+        "question1": "Bác_sĩ Hoàng_Văn_Quỳnh cho biết điều gì ?",
+        "question2": "Bác_sĩ kết_luận ra sao ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.3357415199279785
+      },
+      {
+        "raw_question1": "Chương trình giúp ích gì cho người khám?",
+        "raw_question2": "Chương trình giúp phát hiện sớm và theo dõi điều gì?",
+        "question1": "Chương_trình giúp_ích gì cho người khám ?",
+        "question2": "Chương_trình giúp phát_hiện sớm và theo_dõi điều gì ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.34618866443634033
+      },
+      {
+        "raw_question1": "Những tài liệu mà Bộ Y tế đưa ra gồm có những gì?",
+        "raw_question2": "Để có kết luận về khí N2O thì Bộ Y tế đã đưa ra điều gì?",
+        "question1": "Những tài_liệu mà Bộ Y_tế đưa ra gồm có những gì ?",
+        "question2": "Để có kết_luận về khí N2O thì Bộ Y_tế đã đưa ra_điều gì ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.34908685088157654
+      },
+      {
+        "raw_question1": "Bác sĩ Hoàng Văn Quỳnh cho biết điều gì?",
+        "raw_question2": "Bác sĩ kết luận thế nào?",
+        "question1": "Bác_sĩ Hoàng_Văn_Quỳnh cho biết điều gì ?",
+        "question2": "Bác_sĩ kết_luận thế_nào ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.3531731069087982
+      },
+      {
+        "raw_question1": "Những loại sứa gồm những loại nào?",
+        "raw_question2": "Động vật sức gồm những loài nào?",
+        "question1": "Những loại sứa gồm những loại nào ?",
+        "question2": "Động_vật sức gồm những loài nào ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.3581331670284271
+      },
+      {
+        "raw_question1": "Điều gì đã xảy đến trước đêm ca phẫu thuật của bác sĩ Thượng?",
+        "raw_question2": "Đếm trước ca mổ tim hở đầu tiên của bác sĩ Thượng đã xảy ra việc gì?",
+        "question1": "Điều gì đã xảy đến trước đêm ca phẫu_thuật của bác_sĩ Thượng ?",
+        "question2": "Đếm trước ca mổ tim hở đầu_tiên của bác_sĩ Thượng đã xảy ra việc gì ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.361931711435318
+      },
+      {
+        "raw_question1": "Bộ Y tế dựa trên tài liệu gì để có thể đi đến các kết luận về khí N2O?",
+        "raw_question2": "Những tài liệu mà Bộ Y tế đưa ra gồm có những gì?",
+        "question1": "Bộ Y_tế dựa trên_tài_liệu gì để có_thể đi đến các kết_luận về khí N2O ?",
+        "question2": "Những tài_liệu mà Bộ Y_tế đưa ra gồm có những gì ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.36725348234176636
+      },
+      {
+        "raw_question1": "Gãy liên mấu chuyển xương là gãy đầu trên xương đùi khá phổ biến, đa số đối với bệnh nhân là người cao tuổi do loãng xương chiếm tỉ lệ bao nhiêu?",
+        "raw_question2": "Tỉ lệ phầm trăm bệnh nhân người cao tuổi do loãng xương là bao nhiêu?",
+        "question1": "Gãy liên mấu chuyển xương là gãy đầu trên xương đùi khá phổ_biến , đa_số đối_với bệnh_nhân là người cao_tuổi do loãng_xương chiếm tỉ_lệ bao_nhiêu ?",
+        "question2": "Tỉ_lệ phầm trăm bệnh_nhân người cao_tuổi do loãng_xương là bao_nhiêu ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.367959201335907
+      },
+      {
+        "raw_question1": "Bác sĩ kết luận như thế nào?",
+        "raw_question2": "Bác sĩ Hoàng Văn Quỳnh cho biết điều gì?",
+        "question1": "Bác_sĩ kết_luận như thế_nào ?",
+        "question2": "Bác_sĩ Hoàng_Văn_Quỳnh cho biết điều gì ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.3682541251182556
+      },
+      {
+        "raw_question1": "Bệnh nhi trong tình trạng như thế nào?",
+        "raw_question2": "Đồng xu kẹt trong thực quản gây nên khó khăn gì cho bệnh nhi?",
+        "question1": "Bệnh_nhi trong tình_trạng như thế_nào ?",
+        "question2": "Đồng xu kẹt trong thực_quản gây nên khó_khăn gì cho bệnh_nhi ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.3732200264930725
+      },
+      {
+        "raw_question1": "Điều gì đã xảy đến trước đêm ca phẫu thuật của bác sĩ Thượng?",
+        "raw_question2": "Đếm trước ca mổ tim hở đầu tiên của bác sĩ Thượng đã xảy ra sự kiện gì?",
+        "question1": "Điều gì đã xảy đến trước đêm ca phẫu_thuật của bác_sĩ Thượng ?",
+        "question2": "Đếm trước ca mổ tim hở đầu_tiên của bác_sĩ Thượng đã xảy ra sự_kiện gì ?",
+        "pair_type": "positive",
+        "label": 1,
+        "score": 0.3799758851528168
+      }
+    ]
+  }
+}

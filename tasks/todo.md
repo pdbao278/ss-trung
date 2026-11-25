@@ -14,10 +14,10 @@
 - [x] **Checkpoint 2:** Data & Baseline Verified (0% leakage + có mốc Zero-shot)
 
 ## Phase 3: SBERT Fine-tuning & Vector Search Pipeline
-- [ ] **Task 6:** SBERT Fine-tuning Pipeline trên RTX 4050 6 GB (`src/train_sbert.py`)
-- [ ] **Task 7:** FAISS Vector Indexer (`src/indexer.py`)
-- [ ] **Task 8:** Inference Engine `DuplicateDetector` + `RerankerProtocol` (`src/inference.py`)
-- [ ] **Checkpoint 3:** Model & Search Engine Complete
+- [x] **Task 6:** SBERT Fine-tuning Pipeline trên RTX 4050 6 GB (`src/train_sbert.py`)
+- [x] **Task 7:** FAISS Vector Indexer (`src/indexer.py`)
+- [x] **Task 8:** Inference Engine `DuplicateDetector` + `RerankerProtocol` (`src/inference.py`)
+- [x] **Checkpoint 3:** Model & Search Engine Complete
 
 ## Phase 4: REST API, Streamlit Demo UI & Final QA
 - [ ] **Task 9:** FastAPI REST Service (`api/schemas.py`, `api/main.py`)
