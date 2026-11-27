@@ -2,11 +2,17 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+from pathlib import Path
 from typing import Any
 
 import streamlit as st
 
-from app.client import ApiClientError, DetectorApiClient
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
+from app.client import ApiClientError, DetectorApiClient  # noqa: E402
 
 DEFAULT_API_URL = os.getenv("VIQP_API_URL", "http://127.0.0.1:8000")
 DEFAULT_THRESHOLD = 0.58
