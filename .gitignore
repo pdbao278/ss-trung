@@ -10,15 +10,12 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Data & Model Artifacts (large/generated files)
-data/
-artifacts/
-*.faiss
+# Intermediate Training Checkpoints & Unused Weights
+artifacts/model/checkpoint-*/
+artifacts/model/eval/
 *.bin
-*.safetensors
 *.pt
 *.pth
-*.parquet
 
 # Environment & Secrets
 .env
