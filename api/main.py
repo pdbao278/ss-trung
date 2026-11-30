@@ -20,7 +20,7 @@ def create_app(
     """Tạo ứng dụng FastAPI chỉ phục vụ so sánh 2 câu hỏi tiếng Việt."""
     cfg_path = Path(
         config_path
-        or os.getenv("VIQP_CROSS_ENCODER_CONFIG", "configs/cross_encoder_config.yaml")
+        or os.getenv("VIQP_CROSS_ENCODER_CONFIG", "configs/cross_encoder_v2_config.yaml")
     )
 
     @asynccontextmanager

@@ -9,7 +9,7 @@ from typing import Protocol
 
 import numpy as np
 
-from src.config import load_cross_encoder_config
+from src.config import load_cross_encoder_runtime_config
 from src.preprocessing import TextPreprocessor
 
 
@@ -52,16 +52,16 @@ class DuplicateDetector:
     @classmethod
     def from_config(
         cls,
-        config_path: str | Path = "configs/cross_encoder_config.yaml",
+        config_path: str | Path = "configs/cross_encoder_v2_config.yaml",
     ) -> DuplicateDetector:
-        """Khởi tạo DuplicateDetector từ file cấu hình Cross-Encoder và checkpoint đã lưu."""
+        """Khởi tạo DuplicateDetector từ cấu hình Cross-Encoder (v1/v2) và checkpoint đã lưu."""
         import torch
 
         from src.cross_encoder import PhoBERTCrossEncoder
 
-        cfg = load_cross_encoder_config(config_path)
+        cfg = load_cross_encoder_runtime_config(config_path)
         preprocessor = TextPreprocessor.from_config(cfg.preprocessing)
-        model_dir = Path(os.getenv("VIQP_CROSS_ENCODER") or cfg.model.best_model_dir)
+        model_dir = Path(os.getenv("VIQP_CROSS_ENCODER") or cfg.best_model_dir)
         if not model_dir.is_dir():
             raise FileNotFoundError(f"Không tìm thấy checkpoint Cross-Encoder: {model_dir}")
 
@@ -69,11 +69,11 @@ class DuplicateDetector:
         cross_encoder = PhoBERTCrossEncoder.load(
             model_dir,
             preprocessor=preprocessor,
-            expected_max_length=cfg.model.max_length,
-            expected_truncation=cfg.model.truncation,
-            expected_symmetry_mode=cfg.model.symmetry_mode,
+            expected_max_length=cfg.max_length,
+            expected_truncation=cfg.truncation,
+            expected_symmetry_mode=cfg.symmetry_mode,
             device=device,
-            fp16=cfg.training.stage1.fp16,
+            fp16=cfg.fp16,
         )
         return cls(preprocessor=preprocessor, cross_encoder=cross_encoder)
 

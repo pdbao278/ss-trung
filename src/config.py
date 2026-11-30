@@ -378,6 +378,71 @@ class CrossEncoderAppConfig:
     serving: CrossEncoderServingConfig
 
 
+@dataclass(frozen=True)
+class CrossEncoderRuntimeConfig:
+    """Normalized runtime settings needed to load a v1 or v2 cross-encoder checkpoint."""
+
+    preprocessing: PreprocessingConfig
+    best_model_dir: str
+    max_length: int
+    truncation: str
+    symmetry_mode: str
+    fp16: bool
+
+
+def load_cross_encoder_runtime_config(path: str | Path) -> CrossEncoderRuntimeConfig:
+    """Load serving/inference settings from either a v1 or v2 cross-encoder YAML config."""
+    cfg_path = Path(path)
+    if not cfg_path.is_file():
+        raise FileNotFoundError(f"Config file not found: {cfg_path}")
+
+    with cfg_path.open("r", encoding="utf-8") as fh:
+        raw = yaml.safe_load(fh)
+
+    if not isinstance(raw, dict):
+        raise ValueError(f"Config root must be a mapping, got {type(raw).__name__}")
+
+    training_raw = _require_section(raw, "training")
+    if "stage1" in training_raw:
+        v1_cfg = load_cross_encoder_config(cfg_path)
+        return CrossEncoderRuntimeConfig(
+            preprocessing=v1_cfg.preprocessing,
+            best_model_dir=v1_cfg.model.best_model_dir,
+            max_length=v1_cfg.model.max_length,
+            truncation=v1_cfg.model.truncation,
+            symmetry_mode=v1_cfg.model.symmetry_mode,
+            fp16=v1_cfg.training.stage1.fp16,
+        )
+
+    preprocessing = PreprocessingConfig(**_require_section(raw, "preprocessing"))
+    model_raw = _require_section(raw, "model")
+    max_length = int(model_raw["max_length"])
+    truncation = str(model_raw["truncation"])
+    symmetry_mode = str(model_raw["symmetry_mode"])
+    best_model_dir = str(model_raw["best_model_dir"])
+    if max_length <= 0 or max_length > 256:
+        raise ValueError(f"max_length must be in [1, 256], got {max_length}")
+    if truncation not in VALID_TRUNCATION_STRATEGIES:
+        raise ValueError(
+            f"truncation must be one of {sorted(VALID_TRUNCATION_STRATEGIES)}, got {truncation!r}"
+        )
+    if symmetry_mode not in VALID_SYMMETRY_MODES:
+        raise ValueError(
+            f"symmetry_mode must be one of {sorted(VALID_SYMMETRY_MODES)}, got {symmetry_mode!r}"
+        )
+    if not best_model_dir.strip():
+        raise ValueError("best_model_dir must be a non-empty string")
+
+    return CrossEncoderRuntimeConfig(
+        preprocessing=preprocessing,
+        best_model_dir=best_model_dir,
+        max_length=max_length,
+        truncation=truncation,
+        symmetry_mode=symmetry_mode,
+        fp16=bool(training_raw.get("fp16", False)),
+    )
+
+
 def load_cross_encoder_config(path: str | Path) -> CrossEncoderAppConfig:
     """Load and validate PhoBERT cross-encoder configuration from a YAML file."""
     cfg_path = Path(path)

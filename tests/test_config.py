@@ -9,8 +9,10 @@ import yaml
 from src.config import (
     AppConfig,
     CrossEncoderAppConfig,
+    CrossEncoderRuntimeConfig,
     load_config,
     load_cross_encoder_config,
+    load_cross_encoder_runtime_config,
 )
 
 
@@ -323,3 +325,16 @@ def test_load_cross_encoder_config_rejects_invalid_stage1_training(tmp_path: Pat
 
     with pytest.raises(ValueError, match="bf16"):
         load_cross_encoder_config(cfg_path)
+
+
+def test_load_cross_encoder_runtime_config_supports_v1_and_v2() -> None:
+    v1_cfg = load_cross_encoder_runtime_config("configs/cross_encoder_config.yaml")
+    assert isinstance(v1_cfg, CrossEncoderRuntimeConfig)
+    assert v1_cfg.symmetry_mode == "canonical_sort"
+    assert v1_cfg.best_model_dir == "artifacts/cross_encoder/best"
+
+    v2_cfg = load_cross_encoder_runtime_config("configs/cross_encoder_v2_config.yaml")
+    assert isinstance(v2_cfg, CrossEncoderRuntimeConfig)
+    assert v2_cfg.symmetry_mode == "bidirectional_avg"
+    assert v2_cfg.best_model_dir == "artifacts/cross_encoder/lan1_v2/best"
+    assert v2_cfg.fp16 is True

@@ -14,7 +14,7 @@ if str(_PROJECT_ROOT) not in sys.path:
 from app.client import ApiClientError, DetectorApiClient  # noqa: E402
 
 DEFAULT_API_URL = os.getenv("VIQP_API_URL", "http://127.0.0.1:8000")
-DEFAULT_THRESHOLD = 0.8426
+DEFAULT_THRESHOLD = 0.4269
 
 
 def fetch_backend_health(client: DetectorApiClient) -> tuple[dict[str, Any] | None, str | None]:
@@ -72,7 +72,8 @@ def _render_check_pair_ui(client: DetectorApiClient, default_threshold: float) -
         min_value=0.0,
         max_value=1.0,
         value=float(min(max(default_threshold, 0.0), 1.0)),
-        step=0.01,
+        step=0.0001,
+        format="%.4f",
         key="pair_threshold",
     )
 
@@ -97,9 +98,9 @@ def _render_check_pair_ui(client: DetectorApiClient, default_threshold: float) -
         st.progress(min(max(score, 0.0), 1.0))
 
         if is_dup:
-            st.success(f"Kết luận: Trùng ý (score {score:.4f} >= ngưỡng {threshold:.2f}).")
+            st.success(f"Kết luận: Trùng ý (score {score:.4f} >= ngưỡng {threshold:.4f}).")
         else:
-            st.info(f"Kết luận: Khác ý (score {score:.4f} < ngưỡng {threshold:.2f}).")
+            st.info(f"Kết luận: Khác ý (score {score:.4f} < ngưỡng {threshold:.4f}).")
 
 
 def main() -> None:

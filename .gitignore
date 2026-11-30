@@ -27,3 +27,5 @@ artifacts/pair_verifier.json
 .idea/
 .DS_Store
 Thumbs.db
+
+// .\.venv\Scripts\python.exe run_web.py
