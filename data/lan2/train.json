@@ -96182,5 +96182,805 @@
     "premise_neg_count": 2,
     "hypothesis_neg_count": 0,
     "type": "vianli_asymmetric"
+  },
+  {
+    "id": "lan1_fix_001",
+    "sentence1": "Anh ấy không thể không thừa nhận sai sót của mình.",
+    "sentence2": "Anh ấy buộc phải thừa nhận sai sót của mình.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_002",
+    "sentence1": "Anh ấy không thể không thừa nhận sai sót của mình.",
+    "sentence2": "Anh ấy không thừa nhận sai sót của mình.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_003",
+    "sentence1": "Nhân viên không thể không tham gia buổi tập huấn.",
+    "sentence2": "Buổi tập huấn là bắt buộc đối với mọi nhân viên.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_004",
+    "sentence1": "Nhân viên không thể không tham gia buổi tập huấn.",
+    "sentence2": "Nhân viên không hề tham gia buổi tập huấn.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_005",
+    "sentence1": "Khách hàng có thể đổi trả sản phẩm trong 3 ngày.",
+    "sentence2": "Trong vòng 3 ngày, khách hàng được phép đổi trả sản phẩm.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_006",
+    "sentence1": "Khách hàng có thể đổi trả sản phẩm trong 3 ngày.",
+    "sentence2": "Khách hàng không thể đổi trả sản phẩm trong 3 ngày.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_007",
+    "sentence1": "Người dân không cần nộp bản sao công chứng.",
+    "sentence2": "Người dân được phép nộp hồ sơ mà không phải kèm bản sao công chứng.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_008",
+    "sentence1": "Người dân không cần nộp bản sao công chứng.",
+    "sentence2": "Người dân phải nộp bản sao công chứng.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_009",
+    "sentence1": "Thư viện cấm mang đồ uống có ga vào phòng đọc.",
+    "sentence2": "Không được phép đem nước ngọt có ga vào phòng đọc thư viện.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_010",
+    "sentence1": "Thư viện cấm mang đồ uống có ga vào phòng đọc.",
+    "sentence2": "Thư viện cho phép mang đồ uống có ga vào phòng đọc.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_011",
+    "sentence1": "Đơn xin nghỉ phép vẫn chưa được quản lý phê duyệt.",
+    "sentence2": "Đơn xin nghỉ phép đang chờ quản lý xem xét duyệt.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_012",
+    "sentence1": "Đơn xin nghỉ phép vẫn chưa được quản lý phê duyệt.",
+    "sentence2": "Đơn xin nghỉ phép đã được quản lý phê duyệt xong.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_013",
+    "sentence1": "Cửa hàng không nhận thanh toán qua chuyển khoản.",
+    "sentence2": "Cửa hàng chỉ chấp nhận trả tiền mặt trực tiếp.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_014",
+    "sentence1": "Cửa hàng không nhận thanh toán qua chuyển khoản.",
+    "sentence2": "Cửa hàng có nhận thanh toán qua chuyển khoản.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_015",
+    "sentence1": "Học viên phải đăng ký thi trước ngày 12.",
+    "sentence2": "Hạn chót đăng ký thi là hết ngày 11.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_016",
+    "sentence1": "Học viên phải đăng ký thi trước ngày 12.",
+    "sentence2": "Học viên phải đăng ký thi sau ngày 12.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_017",
+    "sentence1": "Nộp bài dự thi trước ngày 20 tháng 5.",
+    "sentence2": "Ngày 19 tháng 5 là hạn cuối để nộp bài dự thi.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_018",
+    "sentence1": "Nộp bài dự thi trước ngày 20 tháng 5.",
+    "sentence2": "Nộp bài dự thi từ ngày 20 tháng 5 trở đi.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_019",
+    "sentence1": "Bãi giữ xe mở cửa từ 5 giờ sáng.",
+    "sentence2": "5 giờ sáng là thời điểm bãi giữ xe bắt đầu mở cửa.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_020",
+    "sentence1": "Bãi giữ xe mở cửa từ 5 giờ sáng.",
+    "sentence2": "Bãi giữ xe chỉ mở cửa đến 5 giờ sáng.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_021",
+    "sentence1": "Quầy thuốc phục vụ tới 22 giờ mỗi ngày.",
+    "sentence2": "Quầy thuốc kết thúc làm việc lúc 22 giờ hằng ngày.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_022",
+    "sentence1": "Quầy thuốc phục vụ tới 22 giờ mỗi ngày.",
+    "sentence2": "Quầy thuốc bắt đầu phục vụ từ 22 giờ mỗi ngày.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_023",
+    "sentence1": "Xác nhận tham dự muộn nhất vào sáng thứ Tư.",
+    "sentence2": "Sáng thứ Tư là hạn cuối cùng để xác nhận tham dự.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_024",
+    "sentence1": "Xác nhận tham dự muộn nhất vào sáng thứ Tư.",
+    "sentence2": "Chỉ bắt đầu xác nhận tham dự từ sáng thứ Tư.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_025",
+    "sentence1": "Chỉ mở cửa sổ sau khi tắt điều hòa.",
+    "sentence2": "Tắt điều hòa xong rồi mới mở cửa sổ.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_026",
+    "sentence1": "Chỉ mở cửa sổ sau khi tắt điều hòa.",
+    "sentence2": "Mở cửa sổ trước khi tắt điều hòa.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_027",
+    "sentence1": "Hoàn tất đóng học phí trước 16 giờ.",
+    "sentence2": "Phải đóng học phí xong khi chưa tới 16 giờ.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_028",
+    "sentence1": "Hoàn tất đóng học phí trước 16 giờ.",
+    "sentence2": "Bắt đầu đóng học phí từ 16 giờ.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_029",
+    "sentence1": "Mỗi hành khách được mang tối đa 2 kiện hành lý.",
+    "sentence2": "Số kiện hành lý nhiều nhất mỗi người được mang là hai kiện.",
+    "label": 1,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_030",
+    "sentence1": "Mỗi hành khách được mang tối đa 2 kiện hành lý.",
+    "sentence2": "Mỗi hành khách phải mang ít nhất 2 kiện hành lý.",
+    "label": 0,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_031",
+    "sentence1": "Đặt thêm 4 chiếc ghế cho phòng họp.",
+    "sentence2": "Hãy chuẩn bị thêm bốn chiếc ghế cho phòng họp.",
+    "label": 1,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_032",
+    "sentence1": "Đặt thêm 4 chiếc ghế cho phòng họp.",
+    "sentence2": "Đặt thêm 6 chiếc ghế cho phòng họp.",
+    "label": 0,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_033",
+    "sentence1": "Gói hàng nặng tối đa 8 kg.",
+    "sentence2": "Khối lượng nhiều nhất cho phép của gói hàng là tám ki-lô-gam.",
+    "label": 1,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_034",
+    "sentence1": "Gói hàng nặng tối đa 8 kg.",
+    "sentence2": "Gói hàng phải nặng ít nhất 8 kg.",
+    "label": 0,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_035",
+    "sentence1": "Miễn phí giao hàng cho đơn từ 300 nghìn trở lên.",
+    "sentence2": "Đơn hàng có giá trị ít nhất 300 nghìn được giao miễn phí.",
+    "label": 1,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_036",
+    "sentence1": "Miễn phí giao hàng cho đơn từ 300 nghìn trở lên.",
+    "sentence2": "Miễn phí giao hàng cho đơn dưới 300 nghìn.",
+    "label": 0,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_037",
+    "sentence1": "Chỉ được vào phòng thi nếu mang theo thẻ sinh viên.",
+    "sentence2": "Mang thẻ sinh viên là điều kiện bắt buộc để vào phòng thi.",
+    "label": 1,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_038",
+    "sentence1": "Chỉ được vào phòng thi nếu mang theo thẻ sinh viên.",
+    "sentence2": "Được vào phòng thi ngay cả khi quên thẻ sinh viên.",
+    "label": 0,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_039",
+    "sentence1": "Hỗ trợ đổi size nếu sản phẩm còn nguyên tem mác.",
+    "sentence2": "Sản phẩm giữ nguyên tem mác thì mới được đổi size.",
+    "label": 1,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_040",
+    "sentence1": "Hỗ trợ đổi size nếu sản phẩm còn nguyên tem mác.",
+    "sentence2": "Hỗ trợ đổi size dù sản phẩm đã tháo bỏ tem mác.",
+    "label": 0,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_041",
+    "sentence1": "Chỉ khởi động máy khi đã đóng nắp an toàn.",
+    "sentence2": "Đóng nắp an toàn rồi mới được bật máy.",
+    "label": 1,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_042",
+    "sentence1": "Chỉ khởi động máy khi đã đóng nắp an toàn.",
+    "sentence2": "Khởi động máy ngay cả khi nắp an toàn đang mở.",
+    "label": 0,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_043",
+    "sentence1": "Được giảm học phí nếu đạt học lực giỏi.",
+    "sentence2": "Đạt loại giỏi là điều kiện để được giảm học phí.",
+    "label": 1,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_044",
+    "sentence1": "Được giảm học phí nếu đạt học lực giỏi.",
+    "sentence2": "Được giảm học phí dù học lực không đạt loại giỏi.",
+    "label": 0,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_045",
+    "sentence1": "Sửa màn hình điện thoại mất bao lâu?",
+    "sentence2": "Thời gian thay màn hình điện thoại tốn khoảng mấy giờ?",
+    "label": 0,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_046",
+    "sentence1": "Sửa màn hình điện thoại mất bao lâu?",
+    "sentence2": "Sửa màn hình điện thoại mất bao nhiêu tiền?",
+    "label": 0,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_047",
+    "sentence1": "Phí gửi xe ô tô theo tháng là bao nhiêu?",
+    "sentence2": "Gửi xe ô tô cả tháng tốn hết bao nhiêu tiền?",
+    "label": 1,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_048",
+    "sentence1": "Phí gửi xe ô tô theo tháng là bao nhiêu?",
+    "sentence2": "Có thể gửi xe ô tô tối đa trong bao nhiêu tháng?",
+    "label": 0,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_049",
+    "sentence1": "Bác sĩ Lan đã kê đơn thuốc cho bệnh nhân nào?",
+    "sentence2": "Bệnh nhân nào được bác sĩ Lan kê đơn thuốc?",
+    "label": 1,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_050",
+    "sentence1": "Bác sĩ Lan đã kê đơn thuốc cho bệnh nhân nào?",
+    "sentence2": "Bệnh nhân đã gửi đơn thuốc cho bác sĩ nào?",
+    "label": 0,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_051",
+    "sentence1": "Cô ấy không thể không bật khóc khi đọc bức thư.",
+    "sentence2": "Đọc bức thư khiến cô ấy buộc phải bật khóc.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_052",
+    "sentence1": "Cô ấy không thể không bật khóc khi đọc bức thư.",
+    "sentence2": "Cô ấy không hề khóc khi đọc bức thư.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_053",
+    "sentence1": "Người lái xe không thể không giảm tốc độ khi qua ngã tư.",
+    "sentence2": "Khi qua ngã tư, người lái xe bắt buộc phải giảm tốc độ.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_054",
+    "sentence1": "Người lái xe không thể không giảm tốc độ khi qua ngã tư.",
+    "sentence2": "Người lái xe không giảm tốc độ khi qua ngã tư.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_055",
+    "sentence1": "Phòng khám có nhận đặt lịch qua điện thoại.",
+    "sentence2": "Bệnh nhân được phép gọi điện để đặt lịch tại phòng khám.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_056",
+    "sentence1": "Phòng khám có nhận đặt lịch qua điện thoại.",
+    "sentence2": "Phòng khám không nhận đặt lịch qua điện thoại.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_057",
+    "sentence1": "Học sinh không phải mặc đồng phục vào thứ Bảy.",
+    "sentence2": "Vào thứ Bảy, học sinh được miễn mặc đồng phục.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_058",
+    "sentence1": "Học sinh không phải mặc đồng phục vào thứ Bảy.",
+    "sentence2": "Học sinh bắt buộc phải mặc đồng phục vào thứ Bảy.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_059",
+    "sentence1": "Ban quản lý không cho phép đỗ xe trước cổng chính.",
+    "sentence2": "Cấm đỗ xe ở khu vực phía trước cổng chính.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_060",
+    "sentence1": "Ban quản lý không cho phép đỗ xe trước cổng chính.",
+    "sentence2": "Ban quản lý cho phép đỗ xe trước cổng chính.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_061",
+    "sentence1": "Hợp đồng thuê nhà vẫn chưa được hai bên ký kết.",
+    "sentence2": "Hai bên đang trong quá trình chờ ký kết hợp đồng thuê nhà.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_062",
+    "sentence1": "Hợp đồng thuê nhà vẫn chưa được hai bên ký kết.",
+    "sentence2": "Hợp đồng thuê nhà đã được hai bên ký kết xong.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_063",
+    "sentence1": "Nhà hàng không phục vụ đồ ăn vào buổi trưa.",
+    "sentence2": "Nhà hàng chỉ mở bán vào các khung giờ ngoài buổi trưa.",
+    "label": 1,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_064",
+    "sentence1": "Nhà hàng không phục vụ đồ ăn vào buổi trưa.",
+    "sentence2": "Nhà hàng có phục vụ đồ ăn vào buổi trưa.",
+    "label": 0,
+    "type": "lan1_v2_fix_negation",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_065",
+    "sentence1": "Khách hàng cần xác nhận đơn trước ngày 15.",
+    "sentence2": "Hạn cuối xác nhận đơn là hết ngày 14.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_066",
+    "sentence1": "Khách hàng cần xác nhận đơn trước ngày 15.",
+    "sentence2": "Khách hàng cần xác nhận đơn sau ngày 15.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_067",
+    "sentence1": "Gửi báo cáo tài chính trước ngày 1 tháng 6.",
+    "sentence2": "Ngày 31 tháng 5 là hạn chót nộp báo cáo tài chính.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_068",
+    "sentence1": "Gửi báo cáo tài chính trước ngày 1 tháng 6.",
+    "sentence2": "Bắt đầu gửi báo cáo tài chính từ ngày 1 tháng 6.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_069",
+    "sentence1": "Phòng giao dịch làm việc từ 7 giờ 30 sáng.",
+    "sentence2": "7 giờ 30 sáng là giờ bắt đầu mở cửa của phòng giao dịch.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_070",
+    "sentence1": "Phòng giao dịch làm việc từ 7 giờ 30 sáng.",
+    "sentence2": "Phòng giao dịch chỉ làm việc đến 7 giờ 30 sáng.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_071",
+    "sentence1": "Xe buýt tuyến số 8 chạy tới 21 giờ tối.",
+    "sentence2": "Chuyến cuối của xe buýt tuyến số 8 kết thúc lúc 21 giờ tối.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_072",
+    "sentence1": "Xe buýt tuyến số 8 chạy tới 21 giờ tối.",
+    "sentence2": "Xe buýt tuyến số 8 bắt đầu chạy từ 21 giờ tối.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_073",
+    "sentence1": "Đổi lịch hẹn muộn nhất vào chiều thứ Năm.",
+    "sentence2": "Chiều thứ Năm là thời điểm cuối cùng được đổi lịch hẹn.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_074",
+    "sentence1": "Đổi lịch hẹn muộn nhất vào chiều thứ Năm.",
+    "sentence2": "Chỉ bắt đầu đổi lịch hẹn từ chiều thứ Năm.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_075",
+    "sentence1": "Chỉ rút phích cắm sau khi máy in tắt hẳn.",
+    "sentence2": "Đợi máy in tắt hẳn rồi mới rút phích cắm.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_076",
+    "sentence1": "Chỉ rút phích cắm sau khi máy in tắt hẳn.",
+    "sentence2": "Rút phích cắm trước khi máy in tắt hẳn.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_077",
+    "sentence1": "Thanh toán tiền phòng trước 12 giờ trưa.",
+    "sentence2": "Phải trả tiền phòng xong khi chưa qua 12 giờ trưa.",
+    "label": 1,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_078",
+    "sentence1": "Thanh toán tiền phòng trước 12 giờ trưa.",
+    "sentence2": "Bắt đầu thanh toán tiền phòng từ 12 giờ trưa.",
+    "label": 0,
+    "type": "lan1_v2_fix_time",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_079",
+    "sentence1": "Mỗi tài khoản chỉ đăng nhập tối đa 3 thiết bị.",
+    "sentence2": "Số thiết bị nhiều nhất được đăng nhập trên một tài khoản là ba.",
+    "label": 1,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_080",
+    "sentence1": "Mỗi tài khoản chỉ đăng nhập tối đa 3 thiết bị.",
+    "sentence2": "Mỗi tài khoản phải đăng nhập ít nhất 3 thiết bị.",
+    "label": 0,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_081",
+    "sentence1": "Mua thêm 5 quyển vở cho em gái.",
+    "sentence2": "Hãy mua thêm năm quyển vở cho em gái.",
+    "label": 1,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_082",
+    "sentence1": "Mua thêm 5 quyển vở cho em gái.",
+    "sentence2": "Mua thêm 8 quyển vở cho em gái.",
+    "label": 0,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_083",
+    "sentence1": "Hành lý xách tay nặng tối đa 7 kg.",
+    "sentence2": "Trọng lượng nhiều nhất cho phép của hành lý xách tay là bảy ki-lô-gam.",
+    "label": 1,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_084",
+    "sentence1": "Hành lý xách tay nặng tối đa 7 kg.",
+    "sentence2": "Hành lý xách tay phải nặng ít nhất 7 kg.",
+    "label": 0,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_085",
+    "sentence1": "Tặng mã giảm giá cho hóa đơn trên 500 nghìn.",
+    "sentence2": "Hóa đơn vượt mức 500 nghìn sẽ được tặng mã giảm giá.",
+    "label": 1,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_086",
+    "sentence1": "Tặng mã giảm giá cho hóa đơn trên 500 nghìn.",
+    "sentence2": "Tặng mã giảm giá cho hóa đơn dưới 500 nghìn.",
+    "label": 0,
+    "type": "lan1_v2_fix_quantity",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_087",
+    "sentence1": "Chỉ được mượn sách về nhà nếu có thẻ bạn đọc.",
+    "sentence2": "Có thẻ bạn đọc là điều kiện để được mượn sách về nhà.",
+    "label": 1,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_088",
+    "sentence1": "Chỉ được mượn sách về nhà nếu có thẻ bạn đọc.",
+    "sentence2": "Được mượn sách về nhà ngay cả khi không có thẻ bạn đọc.",
+    "label": 0,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_089",
+    "sentence1": "Được hoàn vé tàu nếu hủy trước giờ khởi hành 24 tiếng.",
+    "sentence2": "Hủy trước 24 tiếng so với giờ tàu chạy thì mới được hoàn tiền vé.",
+    "label": 1,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_090",
+    "sentence1": "Được hoàn vé tàu nếu hủy trước giờ khởi hành 24 tiếng.",
+    "sentence2": "Được hoàn vé tàu dù hủy sau khi tàu đã khởi hành.",
+    "label": 0,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_091",
+    "sentence1": "Chỉ bật bình nóng lạnh khi bồn đã đầy nước.",
+    "sentence2": "Chờ bồn đầy nước rồi mới bật bình nóng lạnh.",
+    "label": 1,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_092",
+    "sentence1": "Chỉ bật bình nóng lạnh khi bồn đã đầy nước.",
+    "sentence2": "Bật bình nóng lạnh ngay cả khi bồn đang cạn nước.",
+    "label": 0,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_093",
+    "sentence1": "Được cấp giấy xác nhận nếu hoàn thành đủ 80% số buổi học.",
+    "sentence2": "Tham gia tối thiểu 80% số buổi học là điều kiện cấp giấy xác nhận.",
+    "label": 1,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_094",
+    "sentence1": "Được cấp giấy xác nhận nếu hoàn thành đủ 80% số buổi học.",
+    "sentence2": "Được cấp giấy xác nhận dù vắng quá nửa số buổi học.",
+    "label": 0,
+    "type": "lan1_v2_fix_condition",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_095",
+    "sentence1": "Đi tàu cao tốc từ Hà Nội vào Vinh mất bao lâu?",
+    "sentence2": "Thời gian di chuyển bằng tàu cao tốc từ Hà Nội tới Vinh là mấy tiếng?",
+    "label": 1,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_096",
+    "sentence1": "Đi tàu cao tốc từ Hà Nội vào Vinh mất bao lâu?",
+    "sentence2": "Vé tàu cao tốc từ Hà Nội vào Vinh giá bao nhiêu tiền?",
+    "label": 0,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_097",
+    "sentence1": "Học phí khóa tiếng Anh giao tiếp một tháng là bao nhiêu?",
+    "sentence2": "Học tiếng Anh giao tiếp mỗi tháng tốn hết bao nhiêu tiền?",
+    "label": 1,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_098",
+    "sentence1": "Học phí khóa tiếng Anh giao tiếp một tháng là bao nhiêu?",
+    "sentence2": "Khóa tiếng Anh giao tiếp kéo dài trong bao nhiêu tháng?",
+    "label": 0,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_099",
+    "sentence1": "Trưởng phòng đã bàn giao dự án cho nhân viên nào?",
+    "sentence2": "Nhân viên nào được trưởng phòng giao phụ trách dự án?",
+    "label": 1,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
+  },
+  {
+    "id": "lan1_fix_100",
+    "sentence1": "Trưởng phòng đã bàn giao dự án cho nhân viên nào?",
+    "sentence2": "Nhân viên nào đã bàn giao dự án cho trưởng phòng?",
+    "label": 0,
+    "type": "lan1_v2_fix_scope",
+    "source": "lan1_v2_error_fix"
   }
 ]

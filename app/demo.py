@@ -25,7 +25,6 @@ def fetch_backend_health(client: DetectorApiClient) -> tuple[dict[str, Any] | No
         return None, str(exc)
 
 
-def _render_sidebar(default_url: str) -> tuple[DetectorApiClient, float]:
 def _render_sidebar(default_url: str) -> tuple[DetectorApiClient, float, str | None, str]:
     st.sidebar.header("Kết nối Backend API")
     api_url = st.sidebar.text_input("FastAPI Base URL", value=default_url).strip() or default_url
@@ -38,9 +37,6 @@ def _render_sidebar(default_url: str) -> tuple[DetectorApiClient, float, str | N
 
     if health_data is not None:
         st.sidebar.success("API Backend: Đang hoạt động")
-        default_threshold = float(health_data.get("threshold", DEFAULT_THRESHOLD))
-        st.sidebar.caption(f"Model: `{health_data.get('model_name', 'unknown')}`")
-        st.sidebar.caption(f"Ngưỡng mặc định (τ*): `{default_threshold:.4f}`")
         models: list[dict[str, Any]] = list(health_data.get("models") or [])
         if models:
             model_map = {str(m["id"]): m for m in models if "id" in m}
@@ -78,11 +74,9 @@ def _render_sidebar(default_url: str) -> tuple[DetectorApiClient, float, str | N
             "`uvicorn api.main:app --host 127.0.0.1 --port 8000`"
         )
 
-    return client, default_threshold
     return client, default_threshold, selected_model_id, selected_model_label
 
 
-def _render_check_pair_ui(client: DetectorApiClient, default_threshold: float) -> None:
 def _render_check_pair_ui(
     client: DetectorApiClient,
     default_threshold: float,
@@ -118,7 +112,6 @@ def _render_check_pair_ui(
         "Ngưỡng quyết định trùng lặp (τ)",
         min_value=0.0,
         max_value=1.0,
-        value=float(min(max(default_threshold, 0.0), 1.0)),
         value=clamped_default,
         step=0.0001,
         format="%.4f",
@@ -130,7 +123,6 @@ def _render_check_pair_ui(
             st.warning("Vui lòng nhập đầy đủ cả 2 câu hỏi.")
             return
         try:
-            res = client.check_pair(q1, q2, threshold=threshold)
             res = client.check_pair(
                 q1,
                 q2,
@@ -167,8 +159,6 @@ def main() -> None:
     st.title("So sánh 2 Câu hỏi Tiếng Việt (PhoBERT Cross-Encoder)")
     st.caption("Kiểm tra trực tiếp hai câu hỏi có trùng ý nghĩa hay không.")
 
-    client, default_threshold = _render_sidebar(DEFAULT_API_URL)
-    _render_check_pair_ui(client, default_threshold)
     client, default_threshold, selected_model_id, selected_model_label = _render_sidebar(
         DEFAULT_API_URL
     )
