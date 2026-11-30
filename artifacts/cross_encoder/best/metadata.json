@@ -11,8 +11,8 @@
     "tokenizer_backend": "pyvi"
   },
   "segmenter": "pyvi",
-  "temperature": 2.0109310205867534,
-  "threshold": 0.8425540924072266,
-  "fingerprint": "08e44f46dbde64f4e87cd934b162c5e8d8a6adc72d37af7d8175e0e22ffdf053",
+  "temperature": 2.0983960448348227,
+  "threshold": 0.24109068512916565,
+  "fingerprint": "2996d088807a2ec70d49e3ca932747b84ffa7455287ce6cc7ffee56b657a372a",
   "artifact_version": 1
 }

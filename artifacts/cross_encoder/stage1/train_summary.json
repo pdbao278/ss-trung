@@ -1,0 +1,44 @@
+{
+  "backbone_name": "vinai/phobert-base-v2",
+  "seed": 42,
+  "best_epoch": 3,
+  "best_dev_f1_at_05": 0.925346,
+  "calibrated_temperature": 2.0983960448348227,
+  "calibrated_threshold": 0.24109068512916565,
+  "calibrated_dev_f1": 0.927007,
+  "fingerprint": "2996d088807a2ec70d49e3ca932747b84ffa7455287ce6cc7ffee56b657a372a",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.40556,
+      "dev_acc_05": 0.898734,
+      "dev_f1_05": 0.893333,
+      "dev_prec_05": 0.921415,
+      "dev_rec_05": 0.866913
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.13064,
+      "dev_acc_05": 0.921338,
+      "dev_f1_05": 0.919816,
+      "dev_prec_05": 0.917279,
+      "dev_rec_05": 0.922366
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.061207,
+      "dev_acc_05": 0.926763,
+      "dev_f1_05": 0.925346,
+      "dev_prec_05": 0.922794,
+      "dev_rec_05": 0.927911
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.031595,
+      "dev_acc_05": 0.926763,
+      "dev_f1_05": 0.925069,
+      "dev_prec_05": 0.925926,
+      "dev_rec_05": 0.924214
+    }
+  ]
+}

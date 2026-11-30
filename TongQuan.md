@@ -46,6 +46,16 @@
 | **1 (Base)** | **ViePAWS** | `data/ViePAWS` | Bộ nền chính thức (`0 / 1` cân bằng) để train Baseline, hiệu chỉnh `dev` và đánh giá `test`. |
 | **2 (Kế thừa)** | **ViANLI_negation** | `data/ViANLI_negation` *(lọc từ `uitnlp/ViANLI`)* | Trích nhãn `contradiction` có chứa từ phủ định (gán nhãn `0` Khác ý), train kế thừa kèm replay `ViePAWS` để vá bẫy phủ định. |
 
+#### Chi tiết số lượng từng tập của ViePAWS (`11.062` cặp)
+
+| Tập | Tổng số cặp | Nhãn `1` (`p` — Trùng ý) | Nhãn `0` (Khác ý) | Chi tiết nhóm nhãn `0` |
+| :--- | :---: | :---: | :---: | :--- |
+| **`train`** (`data/ViePAWS/train.json`) | **8.860** | 4.448 | 4.412 | `np__action_permutation`: 1.603 · `np__context_permutation`: 1.419 · `np__role_permutation`: 1.390 |
+| **`dev`** (`data/ViePAWS/dev.json`) | **1.106** | 541 | 565 | `np__action_permutation`: 201 · `np__context_permutation`: 181 · `np__role_permutation`: 183 |
+| **`test`** (`data/ViePAWS/test.json`) | **1.096** | 546 | 550 | `np__action_permutation`: 179 · `np__context_permutation`: 179 · `np__role_permutation`: 192 |
+
+*(Khi train với `bidirectional_augment: true`, tập `train` được nhân đôi theo 2 chiều `(A, B)` và `(B, A)` trừ các cặp trùng chuỗi hoàn toàn, thành **17.707** mẫu.)*
+
 > **Ghi chú ngoài phạm vi:** Không dùng bộ tự tạo `Hard Pairs` và không đưa `ViQP`/`ViSP` vào lộ trình chính; các bộ dữ liệu chat/teencode/không dấu (như **ViLexNorm**) xếp sang pha mở rộng sau.
 
 ---
