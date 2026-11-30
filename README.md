@@ -1,22 +1,28 @@
-# Hệ thống Phát hiện Câu hỏi Trùng lặp Tiếng Việt (Sentence-BERT + `SCM-LAB/ViQP`)
+# Hệ thống Phát hiện Câu hỏi Trùng lặp Tiếng Việt (PhoBERT Cross-Encoder)
 
-Hệ thống end-to-end phát hiện câu hỏi trùng lặp tiếng Việt sử dụng **Sentence-BERT** (`bkai-foundation-models/vietnamese-bi-encoder`) tinh chỉnh trên bộ dữ liệu **`SCM-LAB/ViQP`**, tối ưu cho GPU **RTX 4050 (6 GB VRAM)**, tìm kiếm vector tốc độ cao bằng **FAISS** (`IndexFlatIP`), cung cấp REST API qua **FastAPI** và giao diện thử nghiệm **Streamlit**.
+Hệ thống phát hiện cặp câu trùng lặp tiếng Việt sử dụng **PhoBERT Cross-Encoder** (`vinai/phobert-base-v2`), tinh chỉnh qua các giai đoạn trên dữ liệu **ViePAWS**, **ViANLI (negation)** và bộ câu sửa lỗi suy luận logic, cung cấp REST API bằng **FastAPI** và giao diện thử nghiệm **Streamlit** hỗ trợ chuyển đổi trực tiếp giữa các phiên bản mô hình (`lan0`, `lan1_v2`, `lan2_v2`).
 
 ---
 
-## 1. Kiến trúc tổng thể
+## 1. Cấu trúc dự án
 
-1. **Tiền xử lý nhất quán (`src/preprocessing.py`):** Một lớp `TextPreprocessor` duy nhất (chuẩn hóa Unicode `NFC`, lọc ký tự vô hình, tách từ có điều kiện bằng `pyvi`/`underthesea`) dùng chung cho EDA, tạo dữ liệu, huấn luyện, đánh chỉ mục và suy luận API.
-2. **Xây dựng dữ liệu chống rò rỉ (`src/dataset_builder.py`):** Gom cụm các cặp paraphrase bằng Connected Components (`networkx`), chia `train_sub` / `val` theo cụm và loại bỏ tuyệt đối câu giao cắt với `test`; sinh bộ ba `(anchor, positive, bm25_hard_negative)` cho huấn luyện và tập đánh giá cân bằng (50% Random + 50% BM25 Hard Negatives).
-3. **Huấn luyện & Đánh giá (`src/train_sbert.py`, `src/evaluate.py`):** Tinh chỉnh với `CachedMultipleNegativesRankingLoss` (`batch_size=64`, `mini_batch_size=16`, `bf16=True`, `max_seq_length=128`); chọn ngưỡng quyết định $\tau^*$ duy nhất trên `val` và khóa cứng khi đánh giá trên `test`.
-4. **Chỉ mục & Suy luận (`src/indexer.py`, `src/inference.py`):** Đánh chỉ mục toàn bộ `13,391` câu hỏi `ViQP` vào `faiss.IndexFlatIP` trên vector chuẩn hóa L2; `DuplicateDetector` hỗ trợ sẵn `RerankerProtocol` cho Stage-2 Cross-Encoder ở phiên bản tiếp theo.
-5. **REST API & Demo UI (`api/`, `app/`):** FastAPI phục vụ 4 endpoint (`/health`, `/api/v1/check-pair`, `/api/v1/search-duplicates`, `/api/v1/index/add`) và Streamlit demo 3 tab.
+- `src/` — Mã nguồn tiền xử lý (`preprocessing.py`), cấu hình (`config.py`), kiến trúc Cross-Encoder (`cross_encoder.py`), huấn luyện (`train_cross_encoder.py`, `train_cross_encoder_v2.py`), đánh giá (`eval_cross_encoder.py`, `eval_hard_pairs.py`) và suy luận (`inference.py`).
+- `configs/` — Tệp cấu hình YAML cho từng phiên bản:
+  - `cross_encoder_config.yaml` (`lan0` — Baseline)
+  - `cross_encoder_v2_config.yaml` (`lan1_v2` — ViePAWS)
+  - `cross_encoder_lan2_config.yaml` (`lan2_v2` — ViePAWS + ViANLI + cặp sửa lỗi)
+- `data/` — Dữ liệu huấn luyện/đánh giá (`lan1/`, `lan2/`) và bộ kiểm thử bẫy suy luận logic (`hard_pairs.json`).
+- `api/` — Dịch vụ FastAPI (`main.py`, `schemas.py`) hỗ trợ nạp và phục vụ nhiều phiên bản mô hình.
+- `app/` — Giao diện Web Streamlit (`demo.py`) và HTTP client (`client.py`).
+- `reports/` — Báo cáo đánh giá, biểu đồ và log huấn luyện theo từng phiên bản (`lan0/`, `lan0_v2/`, `lan1/`, `lan1_v2/`, `lan2_v2/`).
+- `run_web.py` — Script khởi chạy đồng thời cả FastAPI backend và Streamlit UI.
+- `tests/` — Bộ unit test và integration test.
 
 ---
 
 ## 2. Cài đặt môi trường
 
-Yêu cầu: Python `3.12+`, Windows/Linux, khuyến nghị GPU NVIDIA có CUDA.
+Yêu cầu: Python `3.11+` (khuyến nghị GPU NVIDIA có CUDA).
 
 ```powershell
 # 1. Tạo và kích hoạt môi trường ảo
@@ -38,64 +44,60 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
 ---
 
-## 3. Chạy Pipeline Huấn luyện & Đánh giá
+## 3. Huấn luyện & Đánh giá
 
-Tất cả lệnh chạy từ thư mục gốc dự án sau khi kích hoạt `.venv`:
+Tất cả lệnh chạy từ thư mục gốc dự án bằng `.venv`:
 
 ```powershell
-# 1. EDA & kiểm tra schema thực tế của SCM-LAB/ViQP
-python -m src.eda --output-dir reports/eda
+# Huấn luyện Lần 1 (v2 — ViePAWS)
+.\.venv\Scripts\python.exe -m src.train_cross_encoder_v2 --config configs/cross_encoder_v2_config.yaml
 
-# 2. Tạo tập train_triplets / val_pairs / test_pairs / corpus (0% leakage)
-python -m src.dataset_builder --config configs/train_config.yaml
+# Huấn luyện Lần 2 (v2 — ViePAWS + ViANLI + cặp sửa lỗi)
+.\.venv\Scripts\python.exe -m src.train_cross_encoder_v2 --config configs/cross_encoder_lan2_config.yaml
 
-# 3. Đánh giá Zero-shot Baseline
-python -m src.evaluate --config configs/train_config.yaml --mode zero-shot
-
-# 4. Fine-tune Sentence-BERT (lưu model tốt nhất tại artifacts/model/best)
-python -m src.train_sbert --config configs/train_config.yaml
-
-# 5. Đánh giá chính thức sau fine-tune (chọn ngưỡng τ* trên val, đo trên test)
-python -m src.evaluate --config configs/train_config.yaml --mode trained
-
-# 6. Đánh chỉ mục FAISS toàn bộ corpus (artifacts/faiss_index/)
-python -m src.indexer --config configs/train_config.yaml
+# Đánh giá và so sánh các phiên bản trên bộ câu bẫy suy luận (data/hard_pairs.json)
+.\.venv\Scripts\python.exe -m src.eval_hard_pairs `
+  --configs configs/cross_encoder_v2_config.yaml configs/cross_encoder_lan2_config.yaml `
+  --output-json reports/lan2_v2/hard_pairs_eval.json
 ```
 
 ---
 
 ## 4. Khởi chạy FastAPI & Streamlit Demo
 
-Mở **2 cửa sổ terminal** (đã kích hoạt `.venv`):
+### Cách 1: Chạy bằng một lệnh duy nhất
 
 ```powershell
-# Terminal 1: Khởi chạy FastAPI REST service
-uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
+.\.venv\Scripts\python.exe run_web.py
+```
 
-# Terminal 2: Khởi chạy Streamlit Demo UI
-streamlit run app/demo.py --server.port 8501
+### Cách 2: Chạy riêng 2 cửa sổ terminal
+
+```powershell
+# Terminal 1: FastAPI REST service
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+
+# Terminal 2: Streamlit Demo UI
+.\.venv\Scripts\python.exe -m streamlit run app/demo.py --server.port 8501
 ```
 
 ### Các endpoint chính
-- `GET /health` — Kiểm tra trạng thái service, model đang dùng, ngưỡng $\tau^*$ và số câu hỏi trong FAISS index.
-- `POST /api/v1/check-pair` — So sánh 2 câu hỏi (`question_1`, `question_2`, tùy chọn `threshold`).
-- `POST /api/v1/search-duplicates` — Tìm Top-K câu hỏi trùng lặp trong FAISS (`query`, `top_k`, tùy chọn `threshold`).
-- `POST /api/v1/index/add` — Tiền xử lý, encode và thêm câu hỏi mới trực tiếp vào FAISS index đang chạy.
-
-Với các cặp khó về phủ định, thời hạn hoặc điều kiện, có thể bật bộ xác minh PhoBERT theo [SPEC.md](SPEC.md#10-xác-minh-các-cặp-khó). [Báo cáo thử nghiệm](reports/pair_verifier.md) có kết quả theo từng nhóm.
+- `GET /health` — Kiểm tra trạng thái service, mô hình mặc định, ngưỡng quyết định và danh sách mô hình khả dụng.
+- `GET /models` — Liệt kê các phiên bản mô hình đã nạp (`lan0`, `lan1_v2`, `lan2_v2`).
+- `POST /api/v1/check-pair` — So sánh 2 câu (`question_1`, `question_2`, tùy chọn `threshold` và `model_id`).
 
 ---
 
 ## 5. Kết quả thực nghiệm nổi bật
 
-- **Dataset (`SCM-LAB/ViQP`):** `34,506` cặp train (`9,626` câu hỏi duy nhất), `21,562` cặp test (`3,765` câu hỏi duy nhất), **0** câu hỏi trùng lặp giữa `train_sub` / `val` / `test`.
-- **Chỉ số đánh giá trên `test` (ngưỡng $\tau^*$ chọn trên `val`):**
-  - **Zero-shot** (`bkai-foundation-models/vietnamese-bi-encoder`, $\tau^* = 0.5467$): `F1 = 0.9694`, `PR-AUC = 0.9961`, `MRR@10 = 0.9971`, `Recall@5 = 0.9981`.
-  - **Fine-tuned** (`artifacts/model/best`, $\tau^* = 0.5775$): `F1 = 0.9748`, `PR-AUC = 0.9976`, `MRR@10 = 0.9984`, `Recall@5 = 0.9987`.
-- **Độ trễ suy luận trên GPU (`NVIDIA GeForce RTX 4050 Laptop GPU`, `13,391` câu hỏi trong FAISS):**
-  - `DuplicateDetector.search_duplicates(..., top_k=10)` (50 truy vấn sau warmup): `mean = 17.07 ms`, `p50 = 15.49 ms`, `p95 = 22.70 ms` (`< 50 ms`).
+- **Trên tập Test chuẩn (ngưỡng hiệu chỉnh trên `dev`):**
+  - **`lan1_v2`** (`1.096` mẫu `ViePAWS`, $\tau^* = 0.4269$): `Accuracy = 93.89%`, `F1 = 94.01%`, `ROC-AUC = 0.9813`, `PR-AUC = 0.9808`.
+  - **`lan2_v2`** (`1.175` mẫu `ViePAWS` + `ViANLI_negation`, $\tau^* = 0.3790$): `Accuracy = 93.96%`, `F1 = 93.69%`, `ROC-AUC = 0.9847`, `PR-AUC = 0.9820` (ở ngưỡng `0.5000`: `Accuracy = 94.13%`, `F1 = 93.83%`).
+- **Trên bộ kiểm thử bẫy suy luận logic (`data/hard_pairs.json`, `224` cặp):**
+  - **`lan1_v2`** ($\tau^* = 0.4269$): `164/224` (**`73.21%`**).
+  - **`lan2_v2`** ($\tau^* = 0.3790$): `196/224` (**`87.50%`**), tăng mạnh ở các nhóm `negation` (`66.18%` → `91.18%`), `time` (`67.39%` → `86.96%`), `quantity` (`78.12%` → `90.62%`) và `condition` (`83.33%` → `93.33%`).
 
-Chi tiết xem tại [reports/evaluation_report.md](reports/evaluation_report.md) và [reports/eda/viqp_eda_report.md](reports/eda/viqp_eda_report.md).
+Chi tiết báo cáo từng phiên bản xem trong thư mục [reports/](reports/).
 
 ---
 
@@ -103,9 +105,9 @@ Chi tiết xem tại [reports/evaluation_report.md](reports/evaluation_report.md
 
 ```powershell
 # Kiểm tra lint & format
-ruff check src api app tests
-ruff format --check src api app tests
+.\.venv\Scripts\python.exe -m ruff check src api app tests
+.\.venv\Scripts\python.exe -m ruff format --check src api app tests
 
-# Chạy toàn bộ unit + integration tests kèm độ phủ
-pytest tests/ -v -m "not slow" --cov=src --cov=api --cov=app --cov-report=term-missing
+# Chạy bộ test
+.\.venv\Scripts\python.exe -m pytest tests/ -v -m "not slow"
 ```

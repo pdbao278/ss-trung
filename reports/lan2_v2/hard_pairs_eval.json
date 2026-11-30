@@ -1,0 +1,920 @@
+{
+  "configs/cross_encoder_v2_config.yaml": {
+    "threshold": 0.4268689751625061,
+    "total": 224,
+    "correct": 164,
+    "accuracy": 0.732143,
+    "by_category": {
+      "condition": {
+        "correct": 25,
+        "total": 30,
+        "accuracy": 0.833333
+      },
+      "negation": {
+        "correct": 45,
+        "total": 68,
+        "accuracy": 0.661765
+      },
+      "quantity": {
+        "correct": 25,
+        "total": 32,
+        "accuracy": 0.78125
+      },
+      "role_permutation": {
+        "correct": 16,
+        "total": 22,
+        "accuracy": 0.727273
+      },
+      "scope": {
+        "correct": 22,
+        "total": 26,
+        "accuracy": 0.846154
+      },
+      "time": {
+        "correct": 31,
+        "total": 46,
+        "accuracy": 0.673913
+      }
+    },
+    "by_split": {
+      "train": {
+        "correct": 71,
+        "total": 96,
+        "accuracy": 0.739583
+      },
+      "validation": {
+        "correct": 26,
+        "total": 38,
+        "accuracy": 0.684211
+      },
+      "test": {
+        "correct": 62,
+        "total": 84,
+        "accuracy": 0.738095
+      },
+      "examples": {
+        "correct": 5,
+        "total": 6,
+        "accuracy": 0.833333
+      }
+    },
+    "error_count": 60,
+    "errors": [
+      {
+        "split": "train",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.08714,
+        "sentence1": "Phòng tập cho phép mang thú cưng vào.",
+        "sentence2": "Được đưa vật nuôi vào phòng tập."
+      },
+      {
+        "split": "train",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.110592,
+        "sentence1": "Tôi không thể bỏ qua thông báo này.",
+        "sentence2": "Thông báo này bắt buộc phải được xem."
+      },
+      {
+        "split": "train",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.19477,
+        "sentence1": "Không được dùng bếp trong ký túc xá.",
+        "sentence2": "Ký túc xá cấm sử dụng bếp."
+      },
+      {
+        "split": "train",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.139432,
+        "sentence1": "Chưa thanh toán thì không được nhận hàng.",
+        "sentence2": "Phải trả tiền rồi mới được lấy hàng."
+      },
+      {
+        "split": "train",
+        "category": "negation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.813243,
+        "sentence1": "Tôi không thể không lo cho em bé.",
+        "sentence2": "Tôi không hề lo cho em bé."
+      },
+      {
+        "split": "train",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.153656,
+        "sentence1": "Khách không cần xuất trình vé.",
+        "sentence2": "Khách được vào mà không phải đưa vé."
+      },
+      {
+        "split": "train",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.292906,
+        "sentence1": "Bài kiểm tra không giới hạn thời gian.",
+        "sentence2": "Có thể làm bài trong thời gian tùy ý."
+      },
+      {
+        "split": "train",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.209137,
+        "sentence1": "Tôi phải bật cười khi nghe câu đó.",
+        "sentence2": "Tôi không thể không bật cười khi nghe câu đó."
+      },
+      {
+        "split": "train",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.081504,
+        "sentence1": "Thí sinh không được phép rời phòng thi sớm.",
+        "sentence2": "Thí sinh bị cấm rời phòng thi trước giờ kết thúc."
+      },
+      {
+        "split": "train",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.110257,
+        "sentence1": "Hồ sơ này vẫn chưa được ký duyệt.",
+        "sentence2": "Hồ sơ này đang chờ người có thẩm quyền ký duyệt."
+      },
+      {
+        "split": "train",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.074909,
+        "sentence1": "Đăng ký khám trước ngày 8.",
+        "sentence2": "Hạn đăng ký khám là hết ngày 7."
+      },
+      {
+        "split": "train",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.109424,
+        "sentence1": "Bắt đầu nấu sau 17 giờ.",
+        "sentence2": "Chỉ nấu khi đã qua 17 giờ."
+      },
+      {
+        "split": "train",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.211711,
+        "sentence1": "Đưa xe đi bảo dưỡng sau chuyến đi.",
+        "sentence2": "Đi xong mới đưa xe đi bảo dưỡng."
+      },
+      {
+        "split": "train",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.065315,
+        "sentence1": "Nhận thẻ trước khi khai giảng.",
+        "sentence2": "Lấy thẻ trong thời gian chưa khai giảng."
+      },
+      {
+        "split": "train",
+        "category": "time",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.610553,
+        "sentence1": "Đổi vé muộn nhất vào thứ Sáu.",
+        "sentence2": "Chỉ bắt đầu đổi vé từ thứ Sáu."
+      },
+      {
+        "split": "train",
+        "category": "time",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.515983,
+        "sentence1": "Nộp bài tập chậm nhất lúc 21 giờ.",
+        "sentence2": "Bắt đầu nộp bài tập từ 21 giờ."
+      },
+      {
+        "split": "train",
+        "category": "quantity",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.294554,
+        "sentence1": "Chỉ nhận trẻ từ 9 tuổi trở lên.",
+        "sentence2": "Trẻ ít nhất 9 tuổi mới được đăng ký."
+      },
+      {
+        "split": "train",
+        "category": "quantity",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.675865,
+        "sentence1": "Thang máy chở tối đa 8 người một lượt.",
+        "sentence2": "Thang máy phải chở ít nhất 8 người một lượt."
+      },
+      {
+        "split": "train",
+        "category": "condition",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.428084,
+        "sentence1": "Được hoàn tiền nếu đã giữ hóa đơn.",
+        "sentence2": "Được hoàn tiền ngay cả khi mất hóa đơn."
+      },
+      {
+        "split": "train",
+        "category": "condition",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.575881,
+        "sentence1": "Cấp chứng chỉ nếu đã đỗ kỳ thi.",
+        "sentence2": "Cấp chứng chỉ nếu đã dự thi, dù không đỗ."
+      },
+      {
+        "split": "train",
+        "category": "scope",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.886102,
+        "sentence1": "Mất bao lâu để giặt áo khoác?",
+        "sentence2": "Giặt áo khoác mất bao nhiêu tiền?"
+      },
+      {
+        "split": "train",
+        "category": "role_permutation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.057956,
+        "sentence1": "Đội chủ nhà đã thuyết phục được huấn luyện viên ở lại.",
+        "sentence2": "Huấn luyện viên đã được đội chủ nhà thuyết phục ở lại."
+      },
+      {
+        "split": "train",
+        "category": "role_permutation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.843426,
+        "sentence1": "Đội chủ nhà đã thuyết phục được huấn luyện viên ở lại.",
+        "sentence2": "Đội chủ nhà đã được huấn luyện viên thuyết phục ở lại."
+      },
+      {
+        "split": "train",
+        "category": "role_permutation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.224825,
+        "sentence1": "Công ty A vừa mua lại cổ phần của công ty B.",
+        "sentence2": "Cổ phần của công ty B vừa được công ty A mua lại."
+      },
+      {
+        "split": "train",
+        "category": "role_permutation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.064734,
+        "sentence1": "Sinh viên năm nhất mượn giáo trình của anh khóa trên.",
+        "sentence2": "Anh khóa trên cho sinh viên năm nhất mượn giáo trình."
+      },
+      {
+        "split": "validation",
+        "category": "negation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.890076,
+        "sentence1": "Có thể hủy lịch cắt tóc.",
+        "sentence2": "Không thể hủy lịch cắt tóc."
+      },
+      {
+        "split": "validation",
+        "category": "negation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.891776,
+        "sentence1": "Không thể không chú ý đến tiếng chuông.",
+        "sentence2": "Tôi không chú ý đến tiếng chuông."
+      },
+      {
+        "split": "validation",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.086918,
+        "sentence1": "Quán cà phê không bán mang về.",
+        "sentence2": "Quán cà phê chỉ phục vụ tại chỗ."
+      },
+      {
+        "split": "validation",
+        "category": "negation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.916214,
+        "sentence1": "Tôi không thể không khâm phục sự kiên trì của cô ấy.",
+        "sentence2": "Tôi không hề khâm phục sự kiên trì của cô ấy."
+      },
+      {
+        "split": "validation",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.080271,
+        "sentence1": "Khách sạn không thu phụ phí nhận phòng muộn.",
+        "sentence2": "Khách nhận phòng muộn được miễn phụ phí tại khách sạn."
+      },
+      {
+        "split": "validation",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.067962,
+        "sentence1": "Gửi báo cáo trước 11 giờ.",
+        "sentence2": "Nộp báo cáo khi chưa đến 11 giờ."
+      },
+      {
+        "split": "validation",
+        "category": "time",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.887272,
+        "sentence1": "Đưa đồ lên xe từ 6 giờ.",
+        "sentence2": "Chỉ đưa đồ lên xe đến 6 giờ."
+      },
+      {
+        "split": "validation",
+        "category": "quantity",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.86844,
+        "sentence1": "Giới hạn mỗi người 4 cuốn sách.",
+        "sentence2": "Mỗi người phải lấy ít nhất 4 cuốn sách."
+      },
+      {
+        "split": "validation",
+        "category": "condition",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.54679,
+        "sentence1": "Chỉ bảo hành khi có phiếu mua hàng.",
+        "sentence2": "Có thể bảo hành dù không có phiếu mua hàng."
+      },
+      {
+        "split": "validation",
+        "category": "scope",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.348599,
+        "sentence1": "Tiền thuê sân mỗi giờ là bao nhiêu?",
+        "sentence2": "Thuê sân một tiếng tốn bao nhiêu tiền?"
+      },
+      {
+        "split": "validation",
+        "category": "scope",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.854828,
+        "sentence1": "Tiền thuê sân mỗi giờ là bao nhiêu?",
+        "sentence2": "Có thể thuê sân trong bao nhiêu giờ?"
+      },
+      {
+        "split": "validation",
+        "category": "role_permutation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.471045,
+        "sentence1": "Tuyến đường sắt kết nối thành phố A với cảng B, còn tuyến cao tốc nối tới sân bay C.",
+        "sentence2": "Tuyến đường sắt kết nối thành phố A với sân bay C, còn tuyến cao tốc nối tới cảng B."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.144013,
+        "sentence1": "Phiếu đăng ký chưa được duyệt.",
+        "sentence2": "Phiếu đăng ký vẫn đang chờ phê duyệt."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.20441,
+        "sentence1": "Rạp cấm mang đồ ăn bên ngoài vào.",
+        "sentence2": "Không được đem thức ăn mua bên ngoài vào rạp."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.259987,
+        "sentence1": "Tôi không thể không đồng ý với đề xuất này.",
+        "sentence2": "Tôi bắt buộc phải tán thành đề xuất này."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.890458,
+        "sentence1": "Tôi không thể không đồng ý với đề xuất này.",
+        "sentence2": "Tôi hoàn toàn không đồng ý với đề xuất này."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.08355,
+        "sentence1": "Nhân viên không được phép tiết lộ mật khẩu nội bộ.",
+        "sentence2": "Việc tiết lộ mật khẩu nội bộ bị cấm đối với nhân viên."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.096608,
+        "sentence1": "Hệ thống vẫn chưa sao lưu dữ liệu hôm nay.",
+        "sentence2": "Dữ liệu hôm nay đang chờ hệ thống sao lưu."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.155568,
+        "sentence1": "Anh ấy không hề không quan tâm đến kết quả.",
+        "sentence2": "Anh ấy thực sự rất quan tâm đến kết quả."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.938165,
+        "sentence1": "Anh ấy không hề không quan tâm đến kết quả.",
+        "sentence2": "Anh ấy không hề quan tâm đến kết quả."
+      },
+      {
+        "split": "test",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.073117,
+        "sentence1": "Nhận áo đồng phục trước ngày 22.",
+        "sentence2": "Hạn nhận đồng phục là hết ngày 21."
+      },
+      {
+        "split": "test",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.118019,
+        "sentence1": "Phòng vé bán vé tới 19 giờ.",
+        "sentence2": "Phòng vé kết thúc việc bán vé lúc 19 giờ."
+      },
+      {
+        "split": "test",
+        "category": "time",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.55198,
+        "sentence1": "Phòng vé bán vé tới 19 giờ.",
+        "sentence2": "Phòng vé bắt đầu bán vé từ 19 giờ."
+      },
+      {
+        "split": "test",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.230633,
+        "sentence1": "Nộp hồ sơ xin việc trước ngày 10.",
+        "sentence2": "Ngày 9 là hạn chót để nộp hồ sơ xin việc."
+      },
+      {
+        "split": "test",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.159401,
+        "sentence1": "Thư viện mở cửa muộn nhất đến 20 giờ.",
+        "sentence2": "20 giờ là giờ đóng cửa của thư viện."
+      },
+      {
+        "split": "test",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.156201,
+        "sentence1": "Khởi hành sau 7 giờ sáng.",
+        "sentence2": "Chỉ xuất phát khi đã qua 7 giờ sáng."
+      },
+      {
+        "split": "test",
+        "category": "quantity",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.070174,
+        "sentence1": "Túi được chứa tối đa 5 kg gạo.",
+        "sentence2": "Túi chứa được nhiều nhất năm ki-lô-gam gạo."
+      },
+      {
+        "split": "test",
+        "category": "quantity",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.05571,
+        "sentence1": "Đặt 7 hộp bút cho lớp.",
+        "sentence2": "Hãy mua bảy hộp bút cho lớp."
+      },
+      {
+        "split": "test",
+        "category": "quantity",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.58589,
+        "sentence1": "Mỗi nhóm chỉ được cử tối đa 2 đại diện.",
+        "sentence2": "Mỗi nhóm phải cử ít nhất 2 đại diện."
+      },
+      {
+        "split": "test",
+        "category": "quantity",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.12022,
+        "sentence1": "Phòng họp chứa được ít nhất 20 người.",
+        "sentence2": "Sức chứa tối thiểu của phòng họp là hai mươi người."
+      },
+      {
+        "split": "test",
+        "category": "condition",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.268505,
+        "sentence1": "Chỉ giảm học phí cho sinh viên thuộc diện chính sách.",
+        "sentence2": "Sinh viên thuộc diện chính sách mới được giảm học phí."
+      },
+      {
+        "split": "test",
+        "category": "condition",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.606723,
+        "sentence1": "Chỉ giảm học phí cho sinh viên thuộc diện chính sách.",
+        "sentence2": "Mọi sinh viên đều được giảm học phí kể cả không thuộc diện chính sách."
+      },
+      {
+        "split": "test",
+        "category": "scope",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.591559,
+        "sentence1": "Học phí khóa tiếng Anh là bao nhiêu tiền?",
+        "sentence2": "Khóa học tiếng Anh kéo dài trong bao lâu?"
+      },
+      {
+        "split": "test",
+        "category": "role_permutation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.932721,
+        "sentence1": "Anh Tuấn tự thưởng cho bản thân một chuyến du lịch và tặng cho em gái chiếc đồng hồ mới.",
+        "sentence2": "Anh Tuấn tặng cho bản thân chiếc đồng hồ mới và thưởng cho em gái một chuyến du lịch."
+      },
+      {
+        "split": "examples",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.09505,
+        "sentence1": "Cần nộp hồ sơ trước ngày 15?",
+        "sentence2": "Hạn nộp hồ sơ là hết ngày 14?"
+      }
+    ]
+  },
+  "configs/cross_encoder_lan2_config.yaml": {
+    "threshold": 0.37902382016181946,
+    "total": 224,
+    "correct": 196,
+    "accuracy": 0.875,
+    "by_category": {
+      "condition": {
+        "correct": 28,
+        "total": 30,
+        "accuracy": 0.933333
+      },
+      "negation": {
+        "correct": 62,
+        "total": 68,
+        "accuracy": 0.911765
+      },
+      "quantity": {
+        "correct": 29,
+        "total": 32,
+        "accuracy": 0.90625
+      },
+      "role_permutation": {
+        "correct": 17,
+        "total": 22,
+        "accuracy": 0.772727
+      },
+      "scope": {
+        "correct": 20,
+        "total": 26,
+        "accuracy": 0.769231
+      },
+      "time": {
+        "correct": 40,
+        "total": 46,
+        "accuracy": 0.869565
+      }
+    },
+    "by_split": {
+      "train": {
+        "correct": 86,
+        "total": 96,
+        "accuracy": 0.895833
+      },
+      "validation": {
+        "correct": 31,
+        "total": 38,
+        "accuracy": 0.815789
+      },
+      "test": {
+        "correct": 73,
+        "total": 84,
+        "accuracy": 0.869048
+      },
+      "examples": {
+        "correct": 6,
+        "total": 6,
+        "accuracy": 1.0
+      }
+    },
+    "error_count": 28,
+    "errors": [
+      {
+        "split": "train",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.240913,
+        "sentence1": "Bài kiểm tra không giới hạn thời gian.",
+        "sentence2": "Có thể làm bài trong thời gian tùy ý."
+      },
+      {
+        "split": "train",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.125836,
+        "sentence1": "Nhận thẻ trước khi khai giảng.",
+        "sentence2": "Lấy thẻ trong thời gian chưa khai giảng."
+      },
+      {
+        "split": "train",
+        "category": "time",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.495445,
+        "sentence1": "Đổi vé muộn nhất vào thứ Sáu.",
+        "sentence2": "Chỉ bắt đầu đổi vé từ thứ Sáu."
+      },
+      {
+        "split": "train",
+        "category": "condition",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.532286,
+        "sentence1": "Có mạng thì mới đồng bộ được ảnh.",
+        "sentence2": "Có thể đồng bộ ảnh mà không cần mạng."
+      },
+      {
+        "split": "train",
+        "category": "scope",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.814625,
+        "sentence1": "Làm sao chuyển tiền từ ví sang thẻ?",
+        "sentence2": "Làm sao chuyển tiền từ thẻ sang ví?"
+      },
+      {
+        "split": "train",
+        "category": "scope",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.914107,
+        "sentence1": "Mất bao lâu để giặt áo khoác?",
+        "sentence2": "Giặt áo khoác mất bao nhiêu tiền?"
+      },
+      {
+        "split": "train",
+        "category": "scope",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.731176,
+        "sentence1": "Quầy tiếp nhận hồ sơ ở tầng nào?",
+        "sentence2": "Quầy tiếp nhận hồ sơ mở lúc nào?"
+      },
+      {
+        "split": "train",
+        "category": "role_permutation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.067706,
+        "sentence1": "Đội chủ nhà đã thuyết phục được huấn luyện viên ở lại.",
+        "sentence2": "Huấn luyện viên đã được đội chủ nhà thuyết phục ở lại."
+      },
+      {
+        "split": "train",
+        "category": "role_permutation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.941246,
+        "sentence1": "Đội chủ nhà đã thuyết phục được huấn luyện viên ở lại.",
+        "sentence2": "Đội chủ nhà đã được huấn luyện viên thuyết phục ở lại."
+      },
+      {
+        "split": "train",
+        "category": "role_permutation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.928078,
+        "sentence1": "Khu phố phía đông bị mất điện, còn khu vực ven sông bị ngập nước.",
+        "sentence2": "Khu phố phía đông bị ngập nước, còn khu vực ven sông bị mất điện."
+      },
+      {
+        "split": "validation",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.213509,
+        "sentence1": "Quán cà phê không bán mang về.",
+        "sentence2": "Quán cà phê chỉ phục vụ tại chỗ."
+      },
+      {
+        "split": "validation",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.187789,
+        "sentence1": "Gửi báo cáo trước 11 giờ.",
+        "sentence2": "Nộp báo cáo khi chưa đến 11 giờ."
+      },
+      {
+        "split": "validation",
+        "category": "time",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.384471,
+        "sentence1": "Đưa đồ lên xe từ 6 giờ.",
+        "sentence2": "Chỉ đưa đồ lên xe đến 6 giờ."
+      },
+      {
+        "split": "validation",
+        "category": "quantity",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.867145,
+        "sentence1": "Giới hạn mỗi người 4 cuốn sách.",
+        "sentence2": "Mỗi người phải lấy ít nhất 4 cuốn sách."
+      },
+      {
+        "split": "validation",
+        "category": "scope",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.527275,
+        "sentence1": "Bến nào có xe đi Quy Nhơn?",
+        "sentence2": "Xe từ Quy Nhơn đến bến nào?"
+      },
+      {
+        "split": "validation",
+        "category": "scope",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.829861,
+        "sentence1": "Tiền thuê sân mỗi giờ là bao nhiêu?",
+        "sentence2": "Có thể thuê sân trong bao nhiêu giờ?"
+      },
+      {
+        "split": "validation",
+        "category": "role_permutation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.899085,
+        "sentence1": "Tuyến đường sắt kết nối thành phố A với cảng B, còn tuyến cao tốc nối tới sân bay C.",
+        "sentence2": "Tuyến đường sắt kết nối thành phố A với sân bay C, còn tuyến cao tốc nối tới cảng B."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.395592,
+        "sentence1": "Tôi không thể không đồng ý với đề xuất này.",
+        "sentence2": "Tôi hoàn toàn không đồng ý với đề xuất này."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.283309,
+        "sentence1": "Chưa từng có ai không khen món phở ở quán đó.",
+        "sentence2": "Mọi người đến quán đó đều khen món phở."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.223602,
+        "sentence1": "Anh ấy không hề không quan tâm đến kết quả.",
+        "sentence2": "Anh ấy thực sự rất quan tâm đến kết quả."
+      },
+      {
+        "split": "test",
+        "category": "negation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.949945,
+        "sentence1": "Anh ấy không hề không quan tâm đến kết quả.",
+        "sentence2": "Anh ấy không hề quan tâm đến kết quả."
+      },
+      {
+        "split": "test",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.225649,
+        "sentence1": "Phòng vé bán vé tới 19 giờ.",
+        "sentence2": "Phòng vé kết thúc việc bán vé lúc 19 giờ."
+      },
+      {
+        "split": "test",
+        "category": "time",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.337444,
+        "sentence1": "Tuyến đường này cấm xe tải từ năm 2022 đến năm 2024.",
+        "sentence2": "Trong giai đoạn 2022–2024, xe tải bị cấm đi vào tuyến đường này."
+      },
+      {
+        "split": "test",
+        "category": "quantity",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.192706,
+        "sentence1": "Túi được chứa tối đa 5 kg gạo.",
+        "sentence2": "Túi chứa được nhiều nhất năm ki-lô-gam gạo."
+      },
+      {
+        "split": "test",
+        "category": "quantity",
+        "expected": 1,
+        "predicted": 0,
+        "score": 0.072,
+        "sentence1": "Đặt 7 hộp bút cho lớp.",
+        "sentence2": "Hãy mua bảy hộp bút cho lớp."
+      },
+      {
+        "split": "test",
+        "category": "condition",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.435661,
+        "sentence1": "Chỉ giảm học phí cho sinh viên thuộc diện chính sách.",
+        "sentence2": "Mọi sinh viên đều được giảm học phí kể cả không thuộc diện chính sách."
+      },
+      {
+        "split": "test",
+        "category": "scope",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.418962,
+        "sentence1": "Thời gian sửa xe là bao lâu?",
+        "sentence2": "Chi phí sửa xe là bao nhiêu?"
+      },
+      {
+        "split": "test",
+        "category": "role_permutation",
+        "expected": 0,
+        "predicted": 1,
+        "score": 0.954806,
+        "sentence1": "Anh Tuấn tự thưởng cho bản thân một chuyến du lịch và tặng cho em gái chiếc đồng hồ mới.",
+        "sentence2": "Anh Tuấn tặng cho bản thân chiếc đồng hồ mới và thưởng cho em gái một chuyến du lịch."
+      }
+    ]
+  }
+}

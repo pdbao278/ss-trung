@@ -104,7 +104,10 @@ def _render_check_pair_ui(
         )
 
     clamped_default = float(min(max(default_threshold, 0.0), 1.0))
-    if st.session_state.get("active_model_id") != selected_model_id:
+    if (
+        "pair_threshold" not in st.session_state
+        or st.session_state.get("active_model_id") != selected_model_id
+    ):
         st.session_state["active_model_id"] = selected_model_id
         st.session_state["pair_threshold"] = clamped_default
 
@@ -112,7 +115,6 @@ def _render_check_pair_ui(
         "Ngưỡng quyết định trùng lặp (τ)",
         min_value=0.0,
         max_value=1.0,
-        value=clamped_default,
         step=0.0001,
         format="%.4f",
         key="pair_threshold",
