@@ -548,7 +548,10 @@ def train_and_evaluate(cfg: V2Config) -> dict[str, Any]:
     best_primary = -1.0
     best_tie_f1 = -1.0
     best_checkpoint_tag = ""
-    best_state_dict: dict[str, torch.Tensor] | None = None
+    best_saved = False
+    best_dir = Path(cfg.best_model_dir)
+    if best_dir.exists():
+        shutil.rmtree(best_dir)
     history: list[dict[str, Any]] = []
 
     n_batches = len(train_loader)
@@ -560,7 +563,7 @@ def train_and_evaluate(cfg: V2Config) -> dict[str, Any]:
     )
 
     def _run_dev_eval(epoch: int, step: int, avg_train_loss: float) -> None:
-        nonlocal best_primary, best_tie_f1, best_checkpoint_tag, best_state_dict
+        nonlocal best_primary, best_tie_f1, best_checkpoint_tag, best_saved
         if device == "cuda":
             torch.cuda.empty_cache()
         lab, lba, id_mask = forward_symmetric_logits(
@@ -606,9 +609,24 @@ def train_and_evaluate(cfg: V2Config) -> dict[str, Any]:
             best_primary = primary
             best_tie_f1 = dev_f1
             best_checkpoint_tag = tag
-            best_state_dict = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            ce_best_snap = PhoBERTCrossEncoder(
+                model=model,
+                tokenizer=tokenizer,
+                preprocessor=preprocessor,
+                max_length=cfg.max_length,
+                truncation=cfg.truncation,
+                symmetry_mode=cfg.symmetry_mode,
+                temperature=1.0,
+                threshold=0.5,
+                stage=1,
+                model_name=cfg.backbone_name,
+                device=device,
+                fp16=use_fp16,
+            )
+            ce_best_snap.save_artifacts(best_dir, model_name=cfg.backbone_name)
+            best_saved = True
             print(
-                f"    -> Best mới ({tag}: {cfg.selection_metric}={primary:.4f}, F1@0.5={dev_f1:.4f})",
+                f"    -> Best mới ({tag}: {cfg.selection_metric}={primary:.4f}, F1@0.5={dev_f1:.4f}) — đã lưu vào {best_dir}",
                 flush=True,
             )
         if device == "cuda":
@@ -661,37 +679,25 @@ def train_and_evaluate(cfg: V2Config) -> dict[str, Any]:
 
         print(f"Xong Epoch {epoch} trong {time.perf_counter() - ep_t0:.1f}s", flush=True)
 
-    if best_state_dict is None:
+    if not best_saved:
         raise RuntimeError("Không lưu được checkpoint nào sau khi huấn luyện.")
 
     train_elapsed = time.perf_counter() - t_start
 
-    del optimizer, scheduler, scaler
+    del optimizer, scheduler, scaler, model
     if device == "cuda":
         torch.cuda.empty_cache()
 
-    # Lưu best model và hiệu chỉnh trên dev
-    model.load_state_dict({k: v.to(device) for k, v in best_state_dict.items()})
-    del best_state_dict
-    best_dir = Path(cfg.best_model_dir)
-    if best_dir.exists():
-        shutil.rmtree(best_dir)
-
-    ce_best = PhoBERTCrossEncoder(
-        model=model,
-        tokenizer=tokenizer,
-        preprocessor=preprocessor,
-        max_length=cfg.max_length,
-        truncation=cfg.truncation,
-        symmetry_mode=cfg.symmetry_mode,
-        temperature=1.0,
-        threshold=0.5,
-        stage=1,
-        model_name=cfg.backbone_name,
+    # Nạp lại best model từ đĩa và hiệu chỉnh trên dev
+    ce_best = PhoBERTCrossEncoder.load(
+        best_dir,
+        preprocessor,
+        expected_max_length=cfg.max_length,
+        expected_truncation=cfg.truncation,
+        expected_symmetry_mode=cfg.symmetry_mode,
         device=device,
         fp16=use_fp16,
     )
-    ce_best.save_artifacts(best_dir, model_name=cfg.backbone_name)
 
     t_eval_start = time.perf_counter()
     dev_ab, dev_ba, dev_id = forward_symmetric_logits(
