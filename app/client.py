@@ -57,6 +57,7 @@ class DetectorApiClient:
         question_1: str,
         question_2: str,
         threshold: float | None = None,
+        model_id: str | None = None,
     ) -> dict[str, Any]:
         """Kiểm tra 2 câu hỏi có trùng ý nghĩa hay không."""
         payload: dict[str, Any] = {
@@ -65,4 +66,6 @@ class DetectorApiClient:
         }
         if threshold is not None:
             payload["threshold"] = float(threshold)
+        if model_id is not None:
+            payload["model_id"] = model_id
         return self._request("POST", "/api/v1/check-pair", json_payload=payload)

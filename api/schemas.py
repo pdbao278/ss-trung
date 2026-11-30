@@ -14,12 +14,23 @@ def _validate_non_empty_text(value: str) -> str:
     return value
 
 
+class ModelInfo(BaseModel):
+    """Thông tin một phiên bản mô hình đang sẵn sàng phục vụ."""
+
+    id: str
+    label: str
+    model_name: str
+    threshold: float
+
+
 class HealthResponse(BaseModel):
     """Phản hồi kiểm tra trạng thái dịch vụ."""
 
     status: str
     model_name: str
     threshold: float
+    default_model: str | None = None
+    models: list[ModelInfo] = Field(default_factory=list)
 
 
 class CheckPairRequest(BaseModel):
@@ -28,6 +39,7 @@ class CheckPairRequest(BaseModel):
     question_1: str = Field(..., description="Câu hỏi tiếng Việt thứ nhất.")
     question_2: str = Field(..., description="Câu hỏi tiếng Việt thứ hai.")
     threshold: float | None = Field(default=None, ge=0.0, le=1.0)
+    model_id: str | None = Field(default=None, description="ID phiên bản mô hình muốn sử dụng.")
 
     @field_validator("question_1", "question_2")
     @classmethod
@@ -44,3 +56,4 @@ class CheckPairResponse(BaseModel):
     is_duplicate: bool
     threshold: float
     latency_ms: float
+    model_id: str | None = None

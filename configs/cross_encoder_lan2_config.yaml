@@ -1,0 +1,44 @@
+seed: 42
+
+preprocessing:
+  use_word_segmentation: true
+  lowercase: false
+  prefix: ""
+  tokenizer_backend: "pyvi"
+
+model:
+  backbone_name: "vinai/phobert-base-v2"
+  max_length: 256
+  truncation: "longest_first"
+  symmetry_mode: "bidirectional_avg"
+  output_dir: "artifacts/cross_encoder/lan2_v2"
+  best_model_dir: "artifacts/cross_encoder/lan2_v2/best"
+
+data:
+  data_dir: "data/lan2"
+
+training:
+  epochs: 4
+  batch_size: 4
+  grad_accum_steps: 8
+  learning_rate: 2.0e-5
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  fp16: true
+  gradient_checkpointing: true
+  bidirectional_augment: true
+  label_smoothing: 0.05
+  eval_per_epoch: 2
+  selection_metric: "roc_auc"
+  dataloader_seed_offset: 1
+  type_loss_weights:
+    np__role_permutation: 1.4
+
+calibration:
+  fit_temperature: true
+  threshold_min: 0.35
+  threshold_max: 0.65
+
+evaluation:
+  batch_size: 16
+  reports_dir: "reports/lan2_v2"

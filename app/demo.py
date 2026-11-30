@@ -26,18 +26,50 @@ def fetch_backend_health(client: DetectorApiClient) -> tuple[dict[str, Any] | No
 
 
 def _render_sidebar(default_url: str) -> tuple[DetectorApiClient, float]:
+def _render_sidebar(default_url: str) -> tuple[DetectorApiClient, float, str | None, str]:
     st.sidebar.header("Kết nối Backend API")
     api_url = st.sidebar.text_input("FastAPI Base URL", value=default_url).strip() or default_url
     client = DetectorApiClient(base_url=api_url)
 
     health_data, error_msg = fetch_backend_health(client)
     default_threshold = DEFAULT_THRESHOLD
+    selected_model_id: str | None = None
+    selected_model_label = "Mặc định"
 
     if health_data is not None:
         st.sidebar.success("API Backend: Đang hoạt động")
         default_threshold = float(health_data.get("threshold", DEFAULT_THRESHOLD))
         st.sidebar.caption(f"Model: `{health_data.get('model_name', 'unknown')}`")
         st.sidebar.caption(f"Ngưỡng mặc định (τ*): `{default_threshold:.4f}`")
+        models: list[dict[str, Any]] = list(health_data.get("models") or [])
+        if models:
+            model_map = {str(m["id"]): m for m in models if "id" in m}
+            model_ids = list(model_map.keys())
+            default_id = str(health_data.get("default_model") or model_ids[0])
+            default_idx = model_ids.index(default_id) if default_id in model_ids else 0
+
+            selected_model_id = st.sidebar.selectbox(
+                "Chọn phiên bản mô hình",
+                options=model_ids,
+                index=default_idx,
+                format_func=lambda mid: str(model_map[mid].get("label", mid)),
+                key="selected_model_id",
+            )
+            chosen_meta = model_map[selected_model_id]
+            selected_model_label = str(chosen_meta.get("label", selected_model_id))
+            default_threshold = float(chosen_meta.get("threshold", DEFAULT_THRESHOLD))
+            st.sidebar.caption(f"Backbone: `{chosen_meta.get('model_name', 'unknown')}`")
+            st.sidebar.caption(f"Ngưỡng mặc định (τ*): `{default_threshold:.4f}`")
+            if "lan2_v2" not in model_map:
+                st.sidebar.info(
+                    "Chưa có checkpoint Lần 2 (`lan2_v2`). Sau khi train xong và khởi động lại web, "
+                    "mục chọn mô hình sẽ tự hiển thị thêm Lần 2."
+                )
+        else:
+            default_threshold = float(health_data.get("threshold", DEFAULT_THRESHOLD))
+            selected_model_label = str(health_data.get("model_name", "unknown"))
+            st.sidebar.caption(f"Model: `{selected_model_label}`")
+            st.sidebar.caption(f"Ngưỡng mặc định (τ*): `{default_threshold:.4f}`")
     else:
         st.sidebar.error("API Backend chưa sẵn sàng")
         st.sidebar.warning(
@@ -47,10 +79,20 @@ def _render_sidebar(default_url: str) -> tuple[DetectorApiClient, float]:
         )
 
     return client, default_threshold
+    return client, default_threshold, selected_model_id, selected_model_label
 
 
 def _render_check_pair_ui(client: DetectorApiClient, default_threshold: float) -> None:
+def _render_check_pair_ui(
+    client: DetectorApiClient,
+    default_threshold: float,
+    selected_model_id: str | None,
+    selected_model_label: str,
+) -> None:
     st.subheader("So sánh độ tương đồng giữa 2 câu hỏi")
+    if selected_model_id is not None:
+        st.caption(f"Mô hình đang chọn: **{selected_model_label}** (`{selected_model_id}`)")
+
     col1, col2 = st.columns(2)
     with col1:
         q1 = st.text_area(
@@ -67,11 +109,17 @@ def _render_check_pair_ui(client: DetectorApiClient, default_threshold: float) -
             key="pair_q2",
         )
 
+    clamped_default = float(min(max(default_threshold, 0.0), 1.0))
+    if st.session_state.get("active_model_id") != selected_model_id:
+        st.session_state["active_model_id"] = selected_model_id
+        st.session_state["pair_threshold"] = clamped_default
+
     threshold = st.slider(
         "Ngưỡng quyết định trùng lặp (τ)",
         min_value=0.0,
         max_value=1.0,
         value=float(min(max(default_threshold, 0.0), 1.0)),
+        value=clamped_default,
         step=0.0001,
         format="%.4f",
         key="pair_threshold",
@@ -83,6 +131,12 @@ def _render_check_pair_ui(client: DetectorApiClient, default_threshold: float) -
             return
         try:
             res = client.check_pair(q1, q2, threshold=threshold)
+            res = client.check_pair(
+                q1,
+                q2,
+                threshold=threshold,
+                model_id=selected_model_id,
+            )
         except ApiClientError as exc:
             st.error(str(exc))
             return
@@ -115,6 +169,15 @@ def main() -> None:
 
     client, default_threshold = _render_sidebar(DEFAULT_API_URL)
     _render_check_pair_ui(client, default_threshold)
+    client, default_threshold, selected_model_id, selected_model_label = _render_sidebar(
+        DEFAULT_API_URL
+    )
+    _render_check_pair_ui(
+        client,
+        default_threshold,
+        selected_model_id,
+        selected_model_label,
+    )
 
 
 if __name__ == "__main__":

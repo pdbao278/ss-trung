@@ -58,6 +58,14 @@ def test_client_health_and_check_pair_payloads() -> None:
         "threshold": 0.6,
     }
 
+    pair_with_model = client.check_pair("Hỏi 1?", "Hỏi 2?", model_id="lan2_v2")
+    assert pair_with_model["is_duplicate"] is True
+    assert seen_requests[2][2] == {
+        "question_1": "Hỏi 1?",
+        "question_2": "Hỏi 2?",
+        "model_id": "lan2_v2",
+    }
+
 
 def test_client_raises_friendly_api_error_on_connection_and_http_errors() -> None:
     def _failing_network(_: httpx.Request) -> httpx.Response:
