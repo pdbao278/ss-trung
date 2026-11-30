@@ -1,0 +1,127 @@
+Thiết bị: cuda (fp16=True, grad_ckpt=True) | Train=17707 | Dev=1106 | Test=1096 | label_smoothing=0.05 | type_weights={'np__role_permutation': 1.4}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 197/197 [00:00<00:00, 11854.27it/s]
+Bắt đầu Epoch 1/4 (batches=4427)...
+  [Epoch 1/4] step=200/4427 train_loss=0.6969
+  [Epoch 1/4] step=400/4427 train_loss=0.6951
+  [Epoch 1/4] step=600/4427 train_loss=0.6929
+  [Epoch 1/4] step=800/4427 train_loss=0.6918
+  [Epoch 1/4] step=1000/4427 train_loss=0.6884
+  [Epoch 1/4] step=1200/4427 train_loss=0.6778
+  [Epoch 1/4] step=1400/4427 train_loss=0.6553
+  [Epoch 1/4] step=1600/4427 train_loss=0.6345
+  [Epoch 1/4] step=1800/4427 train_loss=0.6155
+  [Epoch 1/4] step=2000/4427 train_loss=0.6006
+  [Epoch 1/4] step=2200/4427 train_loss=0.5839
+  [Eval ep1_step2214] loss=0.5825 | dev_AUC=0.9326 | dev_F1@0.5=0.8497 (P=0.8529, R=0.8466)
+    -> Best mới (ep1_step2214: roc_auc=0.9326, F1@0.5=0.8497)
+  [Epoch 1/4] step=2400/4427 train_loss=0.5659
+  [Epoch 1/4] step=2600/4427 train_loss=0.5508
+  [Epoch 1/4] step=2800/4427 train_loss=0.5351
+  [Epoch 1/4] step=3000/4427 train_loss=0.5222
+  [Epoch 1/4] step=3200/4427 train_loss=0.5090
+  [Epoch 1/4] step=3400/4427 train_loss=0.4987
+  [Epoch 1/4] step=3600/4427 train_loss=0.4869
+  [Epoch 1/4] step=3800/4427 train_loss=0.4765
+  [Epoch 1/4] step=4000/4427 train_loss=0.4673
+  [Epoch 1/4] step=4200/4427 train_loss=0.4585
+  [Epoch 1/4] step=4400/4427 train_loss=0.4500
+  [Eval ep1_step4427] loss=0.4486 | dev_AUC=0.9748 | dev_F1@0.5=0.9135 (P=0.9293, R=0.8983)
+    -> Best mới (ep1_step4427: roc_auc=0.9748, F1@0.5=0.9135)
+Xong Epoch 1 trong 414.1s
+Bắt đầu Epoch 2/4 (batches=4427)...
+  [Epoch 2/4] step=200/4427 train_loss=0.2270
+  [Epoch 2/4] step=400/4427 train_loss=0.2144
+  [Epoch 2/4] step=600/4427 train_loss=0.2136
+  [Epoch 2/4] step=800/4427 train_loss=0.2221
+  [Epoch 2/4] step=1000/4427 train_loss=0.2179
+  [Epoch 2/4] step=1200/4427 train_loss=0.2173
+  [Epoch 2/4] step=1400/4427 train_loss=0.2159
+  [Epoch 2/4] step=1600/4427 train_loss=0.2180
+  [Epoch 2/4] step=1800/4427 train_loss=0.2176
+  [Epoch 2/4] step=2000/4427 train_loss=0.2197
+  [Epoch 2/4] step=2200/4427 train_loss=0.2176
+  [Eval ep2_step2214] loss=0.2179 | dev_AUC=0.9743 | dev_F1@0.5=0.9120 (P=0.9341, R=0.8909)
+  [Epoch 2/4] step=2400/4427 train_loss=0.2174
+  [Epoch 2/4] step=2600/4427 train_loss=0.2163
+  [Epoch 2/4] step=2800/4427 train_loss=0.2165
+  [Epoch 2/4] step=3000/4427 train_loss=0.2154
+  [Epoch 2/4] step=3200/4427 train_loss=0.2132
+  [Epoch 2/4] step=3400/4427 train_loss=0.2116
+  [Epoch 2/4] step=3600/4427 train_loss=0.2111
+  [Epoch 2/4] step=3800/4427 train_loss=0.2109
+  [Epoch 2/4] step=4000/4427 train_loss=0.2116
+  [Epoch 2/4] step=4200/4427 train_loss=0.2091
+  [Epoch 2/4] step=4400/4427 train_loss=0.2086
+  [Eval ep2_step4427] loss=0.2086 | dev_AUC=0.9756 | dev_F1@0.5=0.9164 (P=0.9106, R=0.9224)
+    -> Best mới (ep2_step4427: roc_auc=0.9756, F1@0.5=0.9164)
+Xong Epoch 2 trong 466.4s
+Bắt đầu Epoch 3/4 (batches=4427)...
+  [Epoch 3/4] step=200/4427 train_loss=0.1556
+  [Epoch 3/4] step=400/4427 train_loss=0.1585
+  [Epoch 3/4] step=600/4427 train_loss=0.1658
+  [Epoch 3/4] step=800/4427 train_loss=0.1684
+  [Epoch 3/4] step=1000/4427 train_loss=0.1673
+  [Epoch 3/4] step=1200/4427 train_loss=0.1675
+  [Epoch 3/4] step=1400/4427 train_loss=0.1654
+  [Epoch 3/4] step=1600/4427 train_loss=0.1620
+  [Epoch 3/4] step=1800/4427 train_loss=0.1601
+  [Epoch 3/4] step=2000/4427 train_loss=0.1592
+  [Epoch 3/4] step=2200/4427 train_loss=0.1571
+  [Eval ep3_step2214] loss=0.1568 | dev_AUC=0.9738 | dev_F1@0.5=0.9236 (P=0.9194, R=0.9279)
+  [Epoch 3/4] step=2400/4427 train_loss=0.1552
+  [Epoch 3/4] step=2600/4427 train_loss=0.1573
+  [Epoch 3/4] step=2800/4427 train_loss=0.1572
+  [Epoch 3/4] step=3000/4427 train_loss=0.1570
+  [Epoch 3/4] step=3200/4427 train_loss=0.1560
+  [Epoch 3/4] step=3400/4427 train_loss=0.1556
+  [Epoch 3/4] step=3600/4427 train_loss=0.1550
+  [Epoch 3/4] step=3800/4427 train_loss=0.1545
+  [Epoch 3/4] step=4000/4427 train_loss=0.1543
+  [Epoch 3/4] step=4200/4427 train_loss=0.1552
+  [Epoch 3/4] step=4400/4427 train_loss=0.1560
+  [Eval ep3_step4427] loss=0.1559 | dev_AUC=0.9809 | dev_F1@0.5=0.9256 (P=0.9091, R=0.9427)
+    -> Best mới (ep3_step4427: roc_auc=0.9809, F1@0.5=0.9256)
+Xong Epoch 3 trong 444.4s
+Bắt đầu Epoch 4/4 (batches=4427)...
+  [Epoch 4/4] step=200/4427 train_loss=0.1318
+  [Epoch 4/4] step=400/4427 train_loss=0.1317
+  [Epoch 4/4] step=600/4427 train_loss=0.1288
+  [Epoch 4/4] step=800/4427 train_loss=0.1301
+  [Epoch 4/4] step=1000/4427 train_loss=0.1333
+  [Epoch 4/4] step=1200/4427 train_loss=0.1340
+  [Epoch 4/4] step=1400/4427 train_loss=0.1346
+  [Epoch 4/4] step=1600/4427 train_loss=0.1338
+  [Epoch 4/4] step=1800/4427 train_loss=0.1336
+  [Epoch 4/4] step=2000/4427 train_loss=0.1341
+  [Epoch 4/4] step=2200/4427 train_loss=0.1351
+  [Eval ep4_step2214] loss=0.1350 | dev_AUC=0.9779 | dev_F1@0.5=0.9271 (P=0.9262, R=0.9279)
+  [Epoch 4/4] step=2400/4427 train_loss=0.1357
+  [Epoch 4/4] step=2600/4427 train_loss=0.1355
+  [Epoch 4/4] step=2800/4427 train_loss=0.1353
+  [Epoch 4/4] step=3000/4427 train_loss=0.1346
+  [Epoch 4/4] step=3200/4427 train_loss=0.1353
+  [Epoch 4/4] step=3400/4427 train_loss=0.1350
+  [Epoch 4/4] step=3600/4427 train_loss=0.1346
+  [Epoch 4/4] step=3800/4427 train_loss=0.1354
+  [Epoch 4/4] step=4000/4427 train_loss=0.1350
+  [Epoch 4/4] step=4200/4427 train_loss=0.1347
+  [Epoch 4/4] step=4400/4427 train_loss=0.1345
+  [Eval ep4_step4427] loss=0.1345 | dev_AUC=0.9776 | dev_F1@0.5=0.9245 (P=0.9211, R=0.9279)
+Xong Epoch 4 trong 444.6s
+
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.23it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.22it/s]
+
+=== HOÀN TẤT V2 (train=29.7m, eval=12.2s) ===
+Best=ep3_step4427 | T=1.2691 | thr=0.4269 (giới hạn [0.35, 0.65])
+Test@0.4269: Acc=0.9389 | P=0.9180 | R=0.9634 | F1=0.9401 | AUC=0.9813 | ECE=0.0315 | TP=526 FP=47 TN=503 FN=20
+Test@0.5000: Acc=0.9407 | P=0.9212 | R=0.9634 | F1=0.9418
+Phân rã theo type (test):
+  - np__action_permutation: 166/179 đúng (92.74%), sai 13
+  - np__context_permutation: 170/179 đúng (94.97%), sai 9
+  - np__role_permutation: 167/192 đúng (86.98%), sai 25
+  - p: 526/546 đúng (96.34%), sai 20

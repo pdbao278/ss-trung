@@ -27,6 +27,8 @@
 | **3** | **`0.0612`** | **`0.9268`** | **`0.9228`** | **`0.9279`** | **`0.9253`** | **Checkpoint tốt nhất được chọn** |
 | 4 | `0.0316` | `0.9268` | `0.9259` | `0.9242` | `0.9251` | Train loss giảm tiếp nhưng dev F1 bão hòa |
 
+![Diễn biến huấn luyện qua từng Epoch](charts/01_training_curves.png)
+
 - **Hiệu chỉnh hậu huấn luyện trên `dev`:**
   - **Temperature Scaling:** `T = 2.0984`
   - **Ngưỡng tối ưu F1 trên `dev`:** `threshold = 0.2411` (`dev F1 = 0.9270`)
@@ -49,6 +51,8 @@
 
 > Temperature Scaling giúp giảm **NLL ~30%** và **ECE ~47%–67%**, giúp xác suất đầu ra phản ánh sát độ tin cậy thực tế hơn.
 
+![Ma trận nhầm lẫn và hiệu quả Temperature Scaling](charts/02_eval_confusion_calibration.png)
+
 ---
 
 ## 3. Phân rã Hiệu năng theo Nhóm Dữ liệu (`type`) trên `test`
@@ -62,6 +66,8 @@ ViePAWS chia tập kiểm thử thành 4 nhóm rõ ràng: 1 nhóm đồng nghĩa
 | `np__action_permutation` | `0` | 179 | **170** | 9 | **`94.97%`** | `0.0903` | `0.0516` |
 | `np__role_permutation` | `0` | 192 | **159** | **33** | **`82.81%`** | `0.1872` | `0.0537` |
 | **Tổng cộng (`test`)** | — | **1.096** | **1.021** | **75** | **`93.16%`** | — | — |
+
+![Phân rã độ chính xác theo nhóm dữ liệu và cơ cấu 75 lỗi trên Test](charts/03_type_breakdown_and_errors.png)
 
 ---
 
@@ -195,6 +201,8 @@ Thực hiện kiểm thử bổ sung trên chính checkpoint [artifacts/cross_en
 | `np__action_permutation` | 179 | `170` (`94.97%`) | **`171`** (`95.53%`) | **`+1`** |
 | `np__role_permutation` | 192 | `159` (`82.81%`) | **`162`** (`84.38%`) | **`+3`** |
 | **Tổng cộng (`test`)** | **1.096** | **1.021 đúng / 75 lỗi** (`93.16%`) | **1.023 đúng / 73 lỗi** (`93.34%`) | **`+2` đúng (`-2` lỗi)** |
+
+![So sánh cấu hình suy luận bidirectional_avg và ngưỡng phân loại trên Test](charts/04_bidir_threshold_comparison.png)
 
 ### 7.3. Nhận xét từ Thử nghiệm
 1. **Quét ngưỡng tối ưu F1 tự do trên `dev` dễ bị overfit:** Ngưỡng `0.1844` giúp tăng `Dev F1` lên `93.59%`, nhưng sang `test` lại làm `FP` tăng từ `50` lên `59`, kéo `Test F1` xuống `92.64%`.
