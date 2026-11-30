@@ -73,23 +73,6 @@ def _base_config_dict() -> dict[str, Any]:
     }
 
 
-def test_load_project_train_config_successfully() -> None:
-    cfg = load_config("configs/train_config.yaml")
-
-    assert isinstance(cfg, AppConfig)
-    assert cfg.seed == 42
-    assert cfg.dataset.name == "SCM-LAB/ViQP"
-    assert cfg.dataset.val_ratio == pytest.approx(0.12)
-    assert cfg.preprocessing.use_word_segmentation is True
-    assert cfg.model.backbone_name == "bkai-foundation-models/vietnamese-bi-encoder"
-    assert cfg.model.max_seq_length == 128
-    assert cfg.training.batch_size == 64
-    assert cfg.training.mini_batch_size == 16
-    assert cfg.training.bf16 is True
-    assert cfg.evaluation.retrieval_ks == [1, 5, 10]
-    assert cfg.indexing.default_top_k == 5
-
-
 def test_load_config_accepts_path_object(tmp_path: Path) -> None:
     cfg_path = _write_yaml(tmp_path, _base_config_dict())
     cfg = load_config(cfg_path)

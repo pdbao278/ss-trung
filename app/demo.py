@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import os
 import sys
 from pathlib import Path
@@ -15,31 +14,15 @@ if str(_PROJECT_ROOT) not in sys.path:
 from app.client import ApiClientError, DetectorApiClient  # noqa: E402
 
 DEFAULT_API_URL = os.getenv("VIQP_API_URL", "http://127.0.0.1:8000")
-DEFAULT_THRESHOLD = 0.58
+DEFAULT_THRESHOLD = 0.8426
 
 
 def fetch_backend_health(client: DetectorApiClient) -> tuple[dict[str, Any] | None, str | None]:
-    """Fetch backend health safely, returning (health_dict, error_message)."""
+    """Kiểm tra trạng thái backend API."""
     try:
         return client.health(), None
     except ApiClientError as exc:
         return None, str(exc)
-
-
-def parse_metadata_input(raw_text: str) -> dict[str, Any]:
-    """Parse optional metadata string as JSON dict or plain source tag."""
-    stripped = raw_text.strip()
-    if not stripped:
-        return {}
-    if stripped.startswith("{") or stripped.startswith("["):
-        try:
-            parsed = json.loads(stripped)
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"Metadata JSON không hợp lệ: {exc}") from exc
-        if not isinstance(parsed, dict):
-            raise ValueError("Metadata JSON phải là một JSON object (dict).")
-        return parsed
-    return {"source": stripped}
 
 
 def _render_sidebar(default_url: str) -> tuple[DetectorApiClient, float]:
@@ -52,14 +35,8 @@ def _render_sidebar(default_url: str) -> tuple[DetectorApiClient, float]:
 
     if health_data is not None:
         st.sidebar.success("API Backend: Đang hoạt động")
-        st.sidebar.metric("Số câu hỏi trong FAISS", int(health_data.get("index_size", 0)))
         default_threshold = float(health_data.get("threshold", DEFAULT_THRESHOLD))
-        st.sidebar.caption(f"Chế độ: `{health_data.get('mode', 'sbert')}`")
         st.sidebar.caption(f"Model: `{health_data.get('model_name', 'unknown')}`")
-        if health_data.get("cross_encoder_ready"):
-            st.sidebar.caption(
-                f"Cross-Encoder: `{health_data.get('cross_encoder_model', 'ready')}`"
-            )
         st.sidebar.caption(f"Ngưỡng mặc định (τ*): `{default_threshold:.4f}`")
     else:
         st.sidebar.error("API Backend chưa sẵn sàng")
@@ -72,20 +49,20 @@ def _render_sidebar(default_url: str) -> tuple[DetectorApiClient, float]:
     return client, default_threshold
 
 
-def _render_check_pair_tab(client: DetectorApiClient, default_threshold: float) -> None:
+def _render_check_pair_ui(client: DetectorApiClient, default_threshold: float) -> None:
     st.subheader("So sánh độ tương đồng giữa 2 câu hỏi")
     col1, col2 = st.columns(2)
     with col1:
         q1 = st.text_area(
             "Câu hỏi 1",
-            placeholder="Ví dụ: Làm thế nào để phòng tránh bệnh sốt xuất huyết?",
+            placeholder="Ví dụ: Chưa đóng học phí thì đăng ký môn được không?",
             height=110,
             key="pair_q1",
         )
     with col2:
         q2 = st.text_area(
             "Câu hỏi 2",
-            placeholder="Ví dụ: Cách phòng ngừa sốt xuất huyết hiệu quả là gì?",
+            placeholder="Ví dụ: Đã đóng học phí thì có được đăng ký môn học không?",
             height=110,
             key="pair_q2",
         )
@@ -114,7 +91,7 @@ def _render_check_pair_tab(client: DetectorApiClient, default_threshold: float) 
         latency_ms = float(res["latency_ms"])
 
         m1, m2, m3 = st.columns(3)
-        m1.metric("Điểm so sánh cặp", f"{score:.4f}")
+        m1.metric("Xác suất trùng ý", f"{score:.4f}")
         m2.metric("Kết luận", "Trùng ý" if is_dup else "Khác ý")
         m3.metric("Độ trễ (Latency)", f"{latency_ms:.2f} ms")
         st.progress(min(max(score, 0.0), 1.0))
@@ -125,121 +102,18 @@ def _render_check_pair_tab(client: DetectorApiClient, default_threshold: float) 
             st.info(f"Kết luận: Khác ý (score {score:.4f} < ngưỡng {threshold:.2f}).")
 
 
-def _render_search_tab(client: DetectorApiClient, default_threshold: float) -> None:
-    st.subheader("Tìm kiếm câu hỏi trùng lặp trong kho ViQP (FAISS)")
-    query = st.text_input(
-        "Nhập câu hỏi cần kiểm tra",
-        placeholder="Ví dụ: Triệu chứng ban đầu của bệnh tiểu đường là gì?",
-        key="search_query",
-    )
-    c1, c2 = st.columns(2)
-    with c1:
-        top_k = st.slider(
-            "Số ứng viên Top-K", min_value=1, max_value=20, value=5, key="search_topk"
-        )
-    with c2:
-        threshold = st.slider(
-            "Ngưỡng lọc trùng lặp (τ)",
-            min_value=0.0,
-            max_value=1.0,
-            value=float(min(max(default_threshold, 0.0), 1.0)),
-            step=0.01,
-            key="search_threshold",
-        )
-
-    if st.button("Tìm câu hỏi tương đồng", type="primary", key="btn_search"):
-        if not query.strip():
-            st.warning("Vui lòng nhập câu hỏi truy vấn.")
-            return
-        try:
-            res = client.search_duplicates(query, top_k=top_k, threshold=threshold)
-        except ApiClientError as exc:
-            st.error(str(exc))
-            return
-
-        candidates = res.get("candidates", [])
-        latency_ms = float(res.get("latency_ms", 0.0))
-        st.caption(
-            f"Tìm thấy **{len(candidates)}** ứng viên trong **{latency_ms:.2f} ms** "
-            f"(ngưỡng τ = {float(res.get('threshold', threshold)):.4f})."
-        )
-        if not candidates:
-            st.info("Kho chỉ mục hiện đang trống hoặc chưa có ứng viên phù hợp.")
-            return
-
-        rows = [
-            {
-                "Hạng": idx + 1,
-                "ID": cand["id"],
-                "Câu hỏi trong kho": cand["raw_text"],
-                "Cosine Score": round(float(cand["score"]), 4),
-                "Trùng lặp": "Có" if cand["is_duplicate"] else "Không",
-            }
-            for idx, cand in enumerate(candidates)
-        ]
-        st.dataframe(rows, use_container_width=True, hide_index=True)
-
-
-def _render_add_tab(client: DetectorApiClient) -> None:
-    st.subheader("Thêm câu hỏi mới vào chỉ mục FAISS")
-    question = st.text_area(
-        "Nội dung câu hỏi mới",
-        placeholder="Ví dụ: Thủ tục cấp lại căn cước công dân bị mất cần giấy tờ gì?",
-        height=100,
-        key="add_question",
-    )
-    meta_raw = st.text_input(
-        "Metadata tùy chọn (chuỗi nguồn hoặc JSON object)",
-        placeholder='Ví dụ: manual_demo hoặc {"topic": "hanh_chinh"}',
-        key="add_metadata",
-    )
-
-    if st.button("Thêm vào FAISS Index", type="primary", key="btn_add"):
-        if not question.strip():
-            st.warning("Vui lòng nhập nội dung câu hỏi.")
-            return
-        try:
-            metadata = parse_metadata_input(meta_raw)
-            res = client.add_question(question, metadata=metadata)
-        except (ValueError, ApiClientError) as exc:
-            st.error(str(exc))
-            return
-
-        st.success(
-            f"Đã thêm thành công câu hỏi ID `{res['id']}` "
-            f"(tổng chỉ mục: `{res['index_size']}`, độ trễ `{float(res['latency_ms']):.2f} ms`)."
-        )
-        st.json(res)
-
-
 def main() -> None:
-    """Render the Streamlit Duplicate Question Detection demo application."""
+    """Chạy giao diện Streamlit so sánh 2 câu hỏi tiếng Việt."""
     st.set_page_config(
-        page_title="Vietnamese Duplicate Question Detection",
+        page_title="So sánh câu hỏi trùng lặp tiếng Việt",
         page_icon="🔍",
         layout="wide",
     )
-    st.title("Phát hiện Câu hỏi Trùng lặp Tiếng Việt (SBERT + FAISS)")
-    st.caption(
-        "Demo kết nối tới FastAPI backend sử dụng `vietnamese-bi-encoder` "
-        "tinh chỉnh trên `SCM-LAB/ViQP`."
-    )
+    st.title("So sánh 2 Câu hỏi Tiếng Việt (PhoBERT Cross-Encoder)")
+    st.caption("Kiểm tra trực tiếp hai câu hỏi có trùng ý nghĩa hay không.")
 
     client, default_threshold = _render_sidebar(DEFAULT_API_URL)
-    tab_pair, tab_search, tab_add = st.tabs(
-        [
-            "So sánh 2 câu hỏi",
-            "Tìm câu hỏi trùng lặp",
-            "Thêm câu hỏi mới",
-        ]
-    )
-
-    with tab_pair:
-        _render_check_pair_tab(client, default_threshold)
-    with tab_search:
-        _render_search_tab(client, default_threshold)
-    with tab_add:
-        _render_add_tab(client)
+    _render_check_pair_ui(client, default_threshold)
 
 
 if __name__ == "__main__":

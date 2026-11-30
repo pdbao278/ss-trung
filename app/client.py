@@ -7,12 +7,12 @@ import httpx
 
 
 class ApiClientError(RuntimeError):
-    """User-friendly error raised when the FastAPI backend is unreachable or returns an error."""
+    """Lỗi thân thiện khi không kết nối được tới FastAPI backend hoặc API trả về lỗi."""
 
 
 @dataclass
 class DetectorApiClient:
-    """Thin HTTP client for communicating with the FastAPI duplicate detection service."""
+    """HTTP client kết nối tới dịch vụ so sánh 2 câu hỏi."""
 
     base_url: str = "http://127.0.0.1:8000"
     timeout: float = 15.0
@@ -49,7 +49,7 @@ class DetectorApiClient:
         return data
 
     def health(self) -> dict[str, Any]:
-        """Fetch service health, active model name, default threshold, and index size."""
+        """Lấy trạng thái backend, tên mô hình và ngưỡng mặc định."""
         return self._request("GET", "/health")
 
     def check_pair(
@@ -58,7 +58,7 @@ class DetectorApiClient:
         question_2: str,
         threshold: float | None = None,
     ) -> dict[str, Any]:
-        """Check whether two questions are semantic duplicates."""
+        """Kiểm tra 2 câu hỏi có trùng ý nghĩa hay không."""
         payload: dict[str, Any] = {
             "question_1": question_1,
             "question_2": question_2,
@@ -66,30 +66,3 @@ class DetectorApiClient:
         if threshold is not None:
             payload["threshold"] = float(threshold)
         return self._request("POST", "/api/v1/check-pair", json_payload=payload)
-
-    def search_duplicates(
-        self,
-        query: str,
-        top_k: int = 5,
-        threshold: float | None = None,
-    ) -> dict[str, Any]:
-        """Search indexed corpus for top-K duplicate candidates."""
-        payload: dict[str, Any] = {
-            "query": query,
-            "top_k": int(top_k),
-        }
-        if threshold is not None:
-            payload["threshold"] = float(threshold)
-        return self._request("POST", "/api/v1/search-duplicates", json_payload=payload)
-
-    def add_question(
-        self,
-        question: str,
-        metadata: dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
-        """Add a new question to the live FAISS index."""
-        payload: dict[str, Any] = {
-            "question": question,
-            "metadata": dict(metadata) if metadata is not None else {},
-        }
-        return self._request("POST", "/api/v1/index/add", json_payload=payload)
