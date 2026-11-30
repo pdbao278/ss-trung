@@ -13,6 +13,7 @@ htmlcov/
 # Intermediate Training Checkpoints & Unused Weights
 artifacts/model/checkpoint-*/
 artifacts/model/eval/
+artifacts/pair_verifier.json
 *.bin
 *.pt
 *.pth

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,6 +20,12 @@ class RerankerProtocol(Protocol):
     """Optional Stage-2 reranker hook (e.g., Cross-Encoder) for v2 extension."""
 
     def rerank(self, query: str, candidates: Sequence[dict[str, Any]]) -> list[dict[str, Any]]: ...
+
+
+class PairVerifierProtocol(Protocol):
+    threshold: float
+
+    def predict(self, pairs: Sequence[tuple[str, str]]) -> np.ndarray: ...
 
 
 @dataclass(frozen=True)
@@ -53,7 +60,12 @@ class DuplicateDetector:
         index: FaissIndex,
         threshold: float,
         reranker: RerankerProtocol | None = None,
+        verifier: PairVerifierProtocol | None = None,
     ) -> None:
+        if reranker is not None and verifier is not None:
+            raise ValueError("Choose either a reranker or a pair verifier.")
+        if verifier is not None:
+            threshold = verifier.threshold
         if not math.isfinite(float(threshold)):
             raise ValueError(f"threshold must be a finite number, got {threshold}")
         self.preprocessor = preprocessor
@@ -61,6 +73,7 @@ class DuplicateDetector:
         self.index = index
         self.threshold = float(threshold)
         self.reranker = reranker
+        self.verifier = verifier
 
     @classmethod
     def from_config(
@@ -68,6 +81,8 @@ class DuplicateDetector:
         config_path: str | Path,
         load_index: bool = True,
         reranker: RerankerProtocol | None = None,
+        *,
+        load_verifier: bool = True,
     ) -> DuplicateDetector:
         """Instantiate DuplicateDetector from project YAML config, artifacts, and FAISS index."""
         import torch
@@ -77,10 +92,21 @@ class DuplicateDetector:
         preprocessor = TextPreprocessor.from_config(cfg.preprocessing)
 
         best_dir = Path(cfg.model.best_model_dir)
+        verifier_path = os.getenv("VIQP_PAIR_VERIFIER") if load_verifier else None
+        if verifier_path and not Path(verifier_path).is_file():
+            raise FileNotFoundError(f"Pair verifier not found: {verifier_path}")
+        if verifier_path and not (best_dir / "model.safetensors").is_file():
+            raise FileNotFoundError(f"Pair verifier requires the local checkpoint: {best_dir}")
         model_path = str(best_dir) if best_dir.exists() else cfg.model.backbone_name
         device = "cuda" if torch.cuda.is_available() else "cpu"
         encoder = SentenceTransformer(model_path, device=device)
         encoder.max_seq_length = cfg.model.max_seq_length
+
+        verifier = None
+        if verifier_path:
+            from src.pair_verifier import PairVerifier
+
+            verifier = PairVerifier.load(Path(verifier_path), encoder, best_dir, preprocessor)
 
         threshold = 0.5
         threshold_file = Path(cfg.evaluation.threshold_path)
@@ -101,6 +127,7 @@ class DuplicateDetector:
             index=index,
             threshold=threshold,
             reranker=reranker,
+            verifier=verifier,
         )
 
     def check_pair(
@@ -118,22 +145,24 @@ class DuplicateDetector:
         if not proc_1 or not proc_2:
             raise ValueError("Both questions must contain non-empty text.")
 
-        embs = np.asarray(
-            self.encoder.encode(
-                [proc_1, proc_2],
-                batch_size=2,
-                normalize_embeddings=True,
-                show_progress_bar=False,
-            ),
-            dtype=np.float32,
-        )
-        norms = np.linalg.norm(embs, axis=1, keepdims=True)
-        embs = embs / np.where(norms == 0.0, 1.0, norms)
-        score = float(np.dot(embs[0], embs[1]))
-
         active_threshold = self.threshold if threshold is None else float(threshold)
         if not math.isfinite(active_threshold):
             raise ValueError(f"threshold must be a finite number, got {active_threshold}")
+        if self.verifier is not None:
+            score = float(self.verifier.predict([(proc_1, proc_2)])[0])
+        else:
+            embs = np.asarray(
+                self.encoder.encode(
+                    [proc_1, proc_2],
+                    batch_size=2,
+                    normalize_embeddings=True,
+                    show_progress_bar=False,
+                ),
+                dtype=np.float32,
+            )
+            norms = np.linalg.norm(embs, axis=1, keepdims=True)
+            embs = embs / np.where(norms == 0.0, 1.0, norms)
+            score = float(np.dot(embs[0], embs[1]))
         return PairCheckResult(
             question_1=clean_1,
             question_2=clean_2,
@@ -169,8 +198,21 @@ class DuplicateDetector:
             dtype=np.float32,
         )[0]
 
-        raw_candidates = self.index.search(query_vec, top_k=top_k)
-        if self.reranker is not None and raw_candidates:
+        candidate_count = max(top_k, 20) if self.verifier is not None else top_k
+        raw_candidates = self.index.search(query_vec, top_k=candidate_count)
+        if self.verifier is not None and raw_candidates:
+            pairs = [
+                (proc_query, self.preprocessor.process(str(candidate.get("raw_text", ""))))
+                for candidate in raw_candidates
+            ]
+            scores = self.verifier.predict(pairs)
+            raw_candidates = [
+                {**candidate, "score": float(score)}
+                for candidate, score in zip(raw_candidates, scores, strict=True)
+            ]
+            raw_candidates.sort(key=lambda candidate: candidate["score"], reverse=True)
+            raw_candidates = raw_candidates[:top_k]
+        elif self.reranker is not None and raw_candidates:
             raw_candidates = self.reranker.rerank(query, raw_candidates)
 
         active_threshold = self.threshold if threshold is None else float(threshold)

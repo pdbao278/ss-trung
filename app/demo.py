@@ -109,7 +109,7 @@ def _render_check_pair_tab(client: DetectorApiClient, default_threshold: float) 
         latency_ms = float(res["latency_ms"])
 
         m1, m2, m3 = st.columns(3)
-        m1.metric("Cosine Similarity", f"{score:.4f}")
+        m1.metric("Điểm so sánh cặp", f"{score:.4f}")
         m2.metric("Kết luận", "TRÙNG LẶP" if is_dup else "KHÔNG TRÙNG")
         m3.metric("Độ trễ (Latency)", f"{latency_ms:.2f} ms")
         st.progress(min(max(score, 0.0), 1.0))

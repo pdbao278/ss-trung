@@ -82,6 +82,8 @@ streamlit run app/demo.py --server.port 8501
 - `POST /api/v1/search-duplicates` — Tìm Top-K câu hỏi trùng lặp trong FAISS (`query`, `top_k`, tùy chọn `threshold`).
 - `POST /api/v1/index/add` — Tiền xử lý, encode và thêm câu hỏi mới trực tiếp vào FAISS index đang chạy.
 
+Với các cặp khó về phủ định, thời hạn hoặc điều kiện, có thể bật bộ xác minh PhoBERT theo [SPEC.md](SPEC.md#10-xác-minh-các-cặp-khó). [Báo cáo thử nghiệm](reports/pair_verifier.md) có kết quả theo từng nhóm.
+
 ---
 
 ## 5. Kết quả thực nghiệm nổi bật
