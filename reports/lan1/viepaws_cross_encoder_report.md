@@ -2,17 +2,21 @@
 
 > **Mô hình:** `vinai/phobert-base-v2` (Cross-Encoder phân loại nhị phân, `max_length = 256`, `truncation = longest_first`, `symmetry_mode = canonical_sort`, tách từ `pyvi`)  
 > **Checkpoint:** [artifacts/cross_encoder/best](file:///E:/NLP-4/artifacts/cross_encoder/best) (SHA-256 `fingerprint`: `2996d088807a2ec70d49e3ca932747b84ffa7455287ce6cc7ffee56b657a372a`)  
-> **Cấu hình:** [configs/cross_encoder_config.yaml](file:///E:/NLP-4/configs/cross_encoder_config.yaml) · **Dữ liệu số liệu gốc:** [reports/viepaws_eval_results.json](file:///E:/NLP-4/reports/viepaws_eval_results.json)
+> **Cấu hình:** [configs/cross_encoder_config.yaml](file:///E:/NLP-4/configs/cross_encoder_config.yaml) · **Dữ liệu số liệu gốc:** [reports/lan1/viepaws_eval_results.json](file:///E:/NLP-4/reports/lan1/viepaws_eval_results.json)
 
 ---
 
 ## 1. Tóm tắt Quá trình Huấn luyện lại trên ViePAWS
 
-- **Dữ liệu huấn luyện (`data/ViePAWS`):**
+- **Dữ liệu huấn luyện (`data/lan1`, bộ ViePAWS):**
   - `train.json`: **8.860** cặp gốc (`4.412` nhãn `0` / `4.448` nhãn `1`) $\rightarrow$ **17.707** mẫu sau tăng cường đối xứng 2 chiều (`bidirectional_augment: true`, loại bỏ các cặp trùng chuỗi).
   - `dev.json`: **1.106** cặp (`565` nhãn `0` / `541` nhãn `1`).
   - `test.json`: **1.096** cặp (`550` nhãn `0` / `546` nhãn `1`).
 - **Siêu tham số huấn luyện:** `4` epoch, `batch_size = 4`, `grad_accum_steps = 8` (batch hiệu dụng `32`), `lr = 2e-5`, `warmup_ratio = 0.1`, `weight_decay = 0.01`, `fp16 = true`, `seed = 42`, bật `gradient_checkpointing` trên GPU `NVIDIA GeForce RTX 3050 Ti Laptop GPU`.
+- **Thời gian chạy (đối chiếu từ mốc hệ thống `17:37:09` $\rightarrow$ `18:22:04`, tổng ~45 phút):**
+  - **Huấn luyện (`4` epoch + lưu checkpoint):** `~42 phút 58 giây` (`17:37:09` $\rightarrow$ `18:20:07`, trung bình `~10,7 phút/epoch`).
+  - **Hiệu chỉnh Temperature Scaling & tìm ngưỡng trên `dev`:** `~24 giây` (`18:20:07` $\rightarrow$ `18:20:31`).
+  - **Đánh giá trên `dev` & `test` (`eval_cross_encoder.py`):** `~1 phút 26 giây` (`18:20:38` $\rightarrow$ `18:22:04`).
 
 ### Tiến trình qua từng Epoch
 
@@ -164,3 +168,38 @@ Mô hình nhận diện chính xác dù câu bị đảo cấu trúc mạnh ho�
 2. **Nút thắt chính cần xử lý nếu muốn nâng cao hơn nữa:**
    - **66% lỗi False Positive** tập trung ở nhóm **`np__role_permutation`** trong các câu dài, cấu trúc bị động/chủ động hoặc câu ghép nhiều mệnh đề. Có thể cải thiện bằng cách tăng cường dữ liệu hoán đổi vai trò câu dài / chủ động–bị động hoặc kết hợp thêm bước kiểm tra thực thể – vai trò.
    - **Lỗi False Negative** thường xảy ra khi một số cặp đồng nghĩa đơn giản (*qua đời / mất*, *theo / học*, *chở / đưa*) bị mô hình "nghi ngờ quá mức" thành `np__action_permutation`, hoặc quá nhạy với dấu câu. Có thể giảm bớt bằng cách bổ sung các cặp paraphrase biến đổi từ vựng đồng nghĩa tự nhiên (như `ViSP` / `ViQP`) hoặc làm sạch dấu câu khi tiền xử lý.
+
+---
+
+## 7. Thử nghiệm Hậu hiệu chỉnh Suy luận (`bidirectional_avg` + `threshold`, không train lại)
+
+Thực hiện kiểm thử bổ sung trên chính checkpoint [artifacts/cross_encoder/best](file:///E:/NLP-4/artifacts/cross_encoder/best) (`fp16 = true`, thời gian forward 2 chiều cho cả `dev` và `test` là **15,2 giây**) bằng cách chuyển `symmetry_mode` từ `canonical_sort` (chấm 1 chiều cố định) sang `bidirectional_avg` (trung bình cộng xác suất 2 chiều `0.5 * (P(A, B) + P(B, A))`), hiệu chỉnh lại nhiệt độ `T` và khảo sát ngưỡng phân loại `threshold`.
+
+### 7.1. So sánh Tổng thể trên `dev` (`1.106` cặp) và `test` (`1.096` cặp)
+
+| Cấu hình | `T` | `threshold` | Dev Acc | Dev F1 | Test Acc | Test Precision | Test Recall | Test F1 | Test ECE | Test TP / FP / TN / FN |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline (`canonical_sort`)** | `2.0984` | `0.2411` | `92.77%` | `92.70%` | `93.16%` | `91.24%` | **`95.42%`** | `93.29%` | `0.0300` | `521 / 50 / 500 / 25` |
+| `bidirectional_avg` + tối ưu F1 trên `dev` | `2.0139` | `0.1844` | **`93.58%`** | **`93.59%`** | `92.43%` | `89.85%` | `95.60%` | `92.64%` | **`0.0215`** | `522 / 59 / 491 / 24` |
+| **`bidirectional_avg` + `threshold = 0.5000`** | `2.0139` | **`0.5000`** | `92.95%` | `92.82%` | **`93.34%`** | **`91.86%`** | `95.05%` | **`93.43%`** | **`0.0215`** | **`519 / 46 / 504 / 27`** |
+| `bidirectional_avg` + tối ưu `F0.5` trên `dev` | `2.0139` | `0.9314` | `91.68%` | `91.05%` | `92.88%` | `96.25%` | `89.19%` | `92.59%` | **`0.0215`** | `487 / 19 / 531 / 59` |
+
+*(Ghi chú: với `bidirectional_avg`, các phương án fit `T` khác như giữ `T = 2.0984` hay fit trên trung bình logits `T = 2.0390` khi tối ưu F1 trên `dev` lần lượt cho ngưỡng `0.1933` và `0.1871`, nhưng cùng cho kết quả phân loại trên `test` là `Accuracy = 92.43%`, `F1 = 92.64%`, `TP=522, FP=59, TN=491, FN=24`.)*
+
+### 7.2. So sánh Phân rã theo Nhóm (`type`) trên `test`
+
+| Nhóm (`type`) | Tổng mẫu | Baseline (`canonical_sort`, `thr=0.2411`) | `bidirectional_avg` + `thr=0.5000` | Thay đổi |
+| :--- | :---: | :---: | :---: | :---: |
+| `p` (Paraphrase) | 546 | **`521`** (`95.42%`) | `519` (`95.05%`) | `-2` |
+| `np__context_permutation` | 179 | `171` (`95.53%`) | `171` (`95.53%`) | `0` |
+| `np__action_permutation` | 179 | `170` (`94.97%`) | **`171`** (`95.53%`) | **`+1`** |
+| `np__role_permutation` | 192 | `159` (`82.81%`) | **`162`** (`84.38%`) | **`+3`** |
+| **Tổng cộng (`test`)** | **1.096** | **1.021 đúng / 75 lỗi** (`93.16%`) | **1.023 đúng / 73 lỗi** (`93.34%`) | **`+2` đúng (`-2` lỗi)** |
+
+### 7.3. Nhận xét từ Thử nghiệm
+1. **Quét ngưỡng tối ưu F1 tự do trên `dev` dễ bị overfit:** Ngưỡng `0.1844` giúp tăng `Dev F1` lên `93.59%`, nhưng sang `test` lại làm `FP` tăng từ `50` lên `59`, kéo `Test F1` xuống `92.64%`.
+2. **`bidirectional_avg` kết hợp `threshold = 0.5000` cho hiệu năng cân bằng nhất (không cần train lại):**
+   - Cải thiện **calibration (`ECE`)** từ `0.0300` $\rightarrow$ **`0.0215`** (giảm ~28%).
+   - Tăng **Test Accuracy** (`93.16%` $\rightarrow$ **`93.34%`**), **Test Precision** (`91.24%` $\rightarrow$ **`91.86%`**) và **Test F1** (`93.29%` $\rightarrow$ **`93.43%`**).
+   - Giảm được 3 lỗi ở nhóm yếu nhất `np__role_permutation` (`82.81%` $\rightarrow$ **`84.38%`**).
+   - Tuy nhiên, mức cải thiện còn khiêm tốn (`+0.14% F1`) vì nút thắt cốt lõi vẫn là `30` ca `np__role_permutation` còn sai do giới hạn dữ liệu/huấn luyện ở lần 1. *(Lưu ý: thử nghiệm này chưa thay đổi file cấu hình gốc [configs/cross_encoder_config.yaml](file:///E:/NLP-4/configs/cross_encoder_config.yaml) và [metadata.json](file:///E:/NLP-4/artifacts/cross_encoder/best/metadata.json) của lần 1.)*

@@ -16,7 +16,7 @@ model:
   best_model_dir: "artifacts/cross_encoder/best"
 
 data:
-  viepaws_dir: "data/ViePAWS"
+  viepaws_dir: "data/lan1"
   hard_pairs_path: "data/hard_pairs.json"
   viqp_processed_dir: "data/processed"
   viqp_train_max_pairs: 0  # Có thể tăng > 0 để bổ sung câu hỏi chuẩn từ ViQP train
