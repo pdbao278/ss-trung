@@ -120,9 +120,72 @@
   - Nhạy cảm với dấu phẩy hoặc đại từ nhân xưng nhỏ (*"ông vẫn còn sống và..." ↔ "vẫn còn sống, và..."*).
   - Từ đồng nghĩa hoặc diễn đạt lại ngắn (*"theo chuyên ngành" ↔ "ấy học chuyên ngành"*), hoặc lỗi đánh máy trong dữ liệu gốc (*"gốc Áo" ↔ "gốc Ácô"*).
 
+### 5.1. Ví dụ False Positives — Báo trùng nhầm (`47` ca)
+
+- **`np__role_permutation` (`25` ca):**
+  - *(score = `0.9485`, đảo chủ động ↔ bị động)*
+    - **S1:** *"Lần đầu tiên, tất cả 182 trận đấu của V.League 2017 **sẽ được truyền hình trực tiếp trên** các kênh truyền hình VTV, Bóng đá TV, Thể thao TV, HTV và BTV và trên kênh YouTube VPF Media."*
+    - **S2:** *"Lần đầu tiên, tất cả 182 trận đấu của V.League 2017 **sẽ truyền hình trực tiếp** các kênh VTV, Bóng đá TV, Thể thao TV, HTV, BTV và trên kênh YouTube VPF Media."*
+  - *(score = `0.9477`, tráo vị trí sự kiện giữa hai vế)*
+    - **S1:** *"Hàng ngàn ngôi nhà **có nguy cơ sụp đổ trong bùn** vào mùa hè, trong khi các ngôi làng phía bắc **bị ngập lụt**."*
+    - **S2:** *"Hàng ngàn ngôi nhà **bị ngập lụt** trong mùa hè, trong khi các ngôi làng phía bắc **có nguy cơ sụp đổ trong bùn**."*
+  - *(score = `0.9473`, đảo đối tượng thụ hưởng)*
+    - **S1:** *"Cốt lõi của thuyết này là làm thỏa mãn và gia tăng tinh thần **cho người lao động** để đạt được năng suất chất lượng **trong công việc**."*
+    - **S2:** *"Cốt lõi của thuyết này là làm thỏa mãn và gia tăng tinh thần **cho công việc** nhằm đạt được năng suất chất lượng **cho người lao động**."*
+- **`np__action_permutation` (`13` ca):**
+  - *(score = `0.9430`)* **S1:** *"Hệ thống sông ngòi bao quanh phía Tây Đông và phía Nam thành phố **là** điều kiện thuận lợi..."* ↔ **S2:** *"...**tạo** điều kiện thuận lợi..."*
+  - *(score = `0.9426`)* **S1:** *"Tác phẩm của Tezuka Osamu đã **thu hút** được sự chú ý..."* ↔ **S2:** *"...đã **gây** được sự chú ý..."*
+  - *(score = `0.9175`)* **S1:** *"...có tác dụng thanh nhiệt, **giải độc**, tiêu thủng, lương huyết."* ↔ **S2:** *"...có tác dụng thanh nhiệt, **tăng độc**, tiêu thủng, lương huyết."*
+- **`np__context_permutation` (`9` ca):**
+  - *(score = `0.9443`)* **S1:** *"...bài hát mang giai điệu trữ tình, nhẹ nhàng mà Thy thích nhất **từ trước đến nay**."* ↔ **S2:** *"...mà Thy thích nhất **trước đây**."*
+  - *(score = `0.9354`)* **S1:** *"\"Mississippi\" đã hoạt động liên tục **từ** Chiến tranh Thế giới thứ nhất..."* ↔ **S2:** *"Mississippi đã hoạt động liên tục **đến** Chiến tranh Thế giới thứ nhất..."*
+  - *(score = `0.9255`)* **S1:** *"...**hiện** là Bí thư Đảng tổ, Chủ tịch Tập đoàn China Unicom."* ↔ **S2:** *"...**trước đây** là Bí thư Đảng tổ, Chủ tịch Tập đoàn China Unicom."*
+
+### 5.2. Ví dụ False Negatives — Bỏ sót trùng ý (`20` ca thuộc nhóm `p`)
+
+- *(score = `0.0510`, nhạy với dấu phẩy và lược đại từ `ông`)*
+  - **S1:** *"La Văn Cầu: Nhân vật có thật, **ông** vẫn còn sống và là nhân vật trong game không xuất hiện dưới dạng nhân vật mà được kể khi màn 2 kết thúc."*
+  - **S2:** *"La Văn Cầu: Nhân vật có thật, vẫn còn sống, và là nhân vật trong game, không xuất hiện dưới dạng nhân vật mà được kể khi màn 2 kết thúc."*
+- *(score = `0.0511`, chỉ khác `trên khắp` ↔ `trên` và viết hoa `Ả rập` ↔ `Ả Rập`)*
+  - **S1:** *"Nhạc Ả Rập cổ điển rất phổ biến **trên khắp** quần chúng..."* ↔ **S2:** *"...rất phổ biến **trên** quần chúng..."*
+- *(score = `0.0527`, từ đồng nghĩa ngắn bị nghi nhầm sang đổi hành động)*
+  - **S1:** *"Sau đó, anh **theo** chuyên ngành văn học tại Đại học bang New York ở Purchase."* ↔ **S2:** *"Sau đó, anh **ấy học** chuyên ngành văn học tại Đại học bang New York ở Purchase."*
+- *(score = `0.0538`, đảo vị trí danh từ)*
+  - **S1:** *"Có giá trị làm **cá thực phẩm** ở quy mô địa phương."* ↔ **S2:** *"**Cá** có giá trị làm **thực phẩm** ở quy mô địa phương."*
+- *(score = `0.0532`, lỗi đánh máy trong dữ liệu gốc)*
+  - **S1:** *"...người Colombia **gốc Áo**."* ↔ **S2:** *"...người Colombia **gốc Ácô**."*
+
 ---
 
-## 6. Kết luận
+## 6. Hạn chế còn tồn tại của Lần 1 (`lan1_v2`)
+
+So với bản `v1` ([viepaws_cross_encoder_report.md](file:///e:/NLP-4/reports/lan1/viepaws_cross_encoder_report.md)), bản `lan1_v2` đã khắc phục được tình trạng ngưỡng quá thấp (`0.2411 → 0.4269`), giảm nhiệt độ hiệu chỉnh (`2.0984 → 1.2691`) và cải thiện rõ nhóm `np__role_permutation` (`82.81% → 86.98%`). Tuy nhiên, mô hình Lần 1 vẫn còn 4 hạn chế chính:
+
+1. **Vẫn yếu nhất ở `np__role_permutation` (`25/67` lỗi ở `thr = 0.4269`, chiếm `53,2%` tổng FP):** Câu dài đảo chủ động ↔ bị động hoặc tráo cụm danh từ giữa hai mệnh đề vẫn là nút thắt lớn nhất.
+2. **Đánh đổi nhẹ ở `np__action_permutation` (`94.97% → 92.74%`, từ `9` lên `13` lỗi)** và vẫn sót một số thay đổi tinh vi về giới từ/thời gian ở `np__context_permutation` (`9` lỗi).
+3. **Nhạy cảm quá mức ở một số cặp đồng nghĩa `p` (`20` FN):** Dễ đánh tụt xác suất khi câu chỉ thay đổi dấu phẩy, đại từ nhân xưng ngắn hoặc từ đồng nghĩa quen thuộc (*theo / học*), ngoài ra còn vướng một ít lỗi chính tả trong dữ liệu gốc.
+4. **Hạn chế về phạm vi dữ liệu `data/lan1` & vận hành:**
+   - Dữ liệu nền chỉ dùng `ViePAWS` (chủ yếu câu trần thuật kiểu Wikipedia): chưa có nhiều **câu hỏi tự nhiên** và chưa được bổ sung dữ liệu chuyên trị **bẫy phủ định đối kháng** (lý do chuẩn bị bộ `data/lan2`).
+   - Chưa hỗ trợ văn bản teencode, viết tắt, mất dấu (ngoài phạm vi phiên bản chuẩn).
+   - Ngưỡng tối ưu trên `dev` (`0.4269`) hơi thấp nhẹ so với ngưỡng `0.5000` trên `test` (`94.01%` vs `94.18%` F1).
+   - `bidirectional_avg` cần chạy forward **2 lần** cho mỗi cặp câu khác nhau (tốn gấp đôi chi phí suy luận so với `canonical_sort`), đồng thời bị giới hạn `max_length = 256` token cho cả hai câu.
+
+---
+
+## 7. Đánh giá Hướng chạy Lần 2 (`data/lan2`)
+
+- **Nếu chỉ chạy lại y nguyên cấu hình trên `data/lan1`:** **Không cải thiện thêm.** Script [train_cross_encoder_v2.py](file:///e:/NLP-4/src/train_cross_encoder_v2.py) khởi tạo mới từ `vinai/phobert-base-v2` với `seed = 42` cố định, và `Dev ROC-AUC` đã đạt đỉnh ở `Epoch 3.0` (`0.9809`) trước khi bão hòa ở `Epoch 3.5–4.0`.
+- **Nếu chạy Lần 2 trên `data/lan2` (`ViePAWS` + `ViANLI_negation`):**
+  - Quy mô `data/lan2`: `train = 9.492` (`5.044` nhãn `0` / `4.448` nhãn `1`, gồm `8.860` cặp `ViePAWS` + `527` `vianli_asymmetric` + `105` `vianli_both_sides`), `dev = 1.182` (`+59` `vianli_asymmetric`, `+17` `vianli_both_sides`), `test = 1.175` (`+62` `vianli_asymmetric`, `+17` `vianli_both_sides`).
+  - **Kỳ vọng cải thiện:** Mô hình sẽ nhận diện **bẫy phủ định** (*không, chưa, chẳng, không thể...*) tốt hơn rõ rệt và giảm báo trùng nhầm (FP) trên các cặp câu đối kháng phủ định.
+  - **Lưu ý đánh đổi & thiết kế chạy Lần 2:**
+    1. Toàn bộ mẫu bổ sung từ `ViANLI_negation` đều mang nhãn `0` nên tỷ lệ nhãn `train` hơi lệch về `0` (`~53,1%` vs `46,9%`); cần theo dõi `Recall` nhóm `p` và hiệu năng trên `ViePAWS test` gốc (`1.096` cặp) để tránh hồi quy.
+    2. Cần báo cáo tách riêng phần `ViePAWS` (`1.096` cặp) và phần `ViANLI_negation` (`79` cặp) trên `data/lan2/test.json`, đồng thời lưu checkpoint/report vào thư mục riêng (như `lan2_v2`) để giữ nguyên checkpoint `lan1_v2/best`.
+    3. Nếu muốn kéo `ViePAWS F1` vượt mốc `94.18%` ở nhóm yếu nhất `np__role_permutation`, cần bổ sung dữ liệu/augment hoán đổi vai trò hoặc nâng backbone (ví dụ `vinai/phobert-large`) hơn là chỉ chạy lặp lại cùng cấu hình.
+
+---
+
+## 8. Kết luận
 
 1. **Huấn luyện lại v2 thành công và vượt trội v1 trên mọi chỉ số chính:** `Test F1` đạt **`94.01%`** (và **`94.18%`** tại ngưỡng `0.5000`, so với `93.29%` của v1), `ROC-AUC` đạt **`0.9813`**, `NLL` giảm từ `0.2054` xuống **`0.1892`**.
 2. **Chiến lược trọng số loss (`1.4` cho `np__role_permutation`) + `bidirectional_avg` + `label_smoothing = 0.05` phát huy đúng mục tiêu:** giảm mạnh lỗi ở nhóm khó nhất `np__role_permutation` (`33` → `25` lỗi) đồng thời vẫn cải thiện Recall trên nhóm đồng nghĩa `p` (`95.42%` → `96.34%`).
