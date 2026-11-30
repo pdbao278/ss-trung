@@ -54,7 +54,12 @@ def _render_sidebar(default_url: str) -> tuple[DetectorApiClient, float]:
         st.sidebar.success("API Backend: Đang hoạt động")
         st.sidebar.metric("Số câu hỏi trong FAISS", int(health_data.get("index_size", 0)))
         default_threshold = float(health_data.get("threshold", DEFAULT_THRESHOLD))
+        st.sidebar.caption(f"Chế độ: `{health_data.get('mode', 'sbert')}`")
         st.sidebar.caption(f"Model: `{health_data.get('model_name', 'unknown')}`")
+        if health_data.get("cross_encoder_ready"):
+            st.sidebar.caption(
+                f"Cross-Encoder: `{health_data.get('cross_encoder_model', 'ready')}`"
+            )
         st.sidebar.caption(f"Ngưỡng mặc định (τ*): `{default_threshold:.4f}`")
     else:
         st.sidebar.error("API Backend chưa sẵn sàng")
@@ -110,16 +115,14 @@ def _render_check_pair_tab(client: DetectorApiClient, default_threshold: float) 
 
         m1, m2, m3 = st.columns(3)
         m1.metric("Điểm so sánh cặp", f"{score:.4f}")
-        m2.metric("Kết luận", "TRÙNG LẶP" if is_dup else "KHÔNG TRÙNG")
+        m2.metric("Kết luận", "Trùng ý" if is_dup else "Khác ý")
         m3.metric("Độ trễ (Latency)", f"{latency_ms:.2f} ms")
         st.progress(min(max(score, 0.0), 1.0))
 
         if is_dup:
-            st.success(
-                f"Hai câu hỏi có ý định trùng lặp (score {score:.4f} >= τ = {threshold:.2f})."
-            )
+            st.success(f"Kết luận: Trùng ý (score {score:.4f} >= ngưỡng {threshold:.2f}).")
         else:
-            st.info(f"Hai câu hỏi không trùng lặp (score {score:.4f} < τ = {threshold:.2f}).")
+            st.info(f"Kết luận: Khác ý (score {score:.4f} < ngưỡng {threshold:.2f}).")
 
 
 def _render_search_tab(client: DetectorApiClient, default_threshold: float) -> None:

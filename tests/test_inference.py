@@ -10,7 +10,7 @@ from src.config import PreprocessingConfig
 from src.indexer import FaissIndex
 from src.inference import DuplicateDetector, PairCheckResult, SearchCandidate
 from src.preprocessing import TextPreprocessor
-from tests.conftest import FakeEncoder
+from tests.conftest import FakeCrossEncoder, FakeEncoder
 
 
 class _ReverseReranker:
@@ -292,3 +292,81 @@ def test_duplicate_detector_from_config_loads_artifacts_with_fake_model(
     empty_loaded = DuplicateDetector.from_config(cfg_path, load_index=False)
     assert empty_loaded.index.ntotal == 0
     assert empty_loaded.index.dim == 16
+
+
+def test_check_pair_identical_clean_short_circuits_without_calling_encoder() -> None:
+    detector = _make_detector(threshold=0.7)
+    calls_before = detector.encoder.encode_calls  # type: ignore[attr-defined]
+    res = detector.check_pair("Học Python ở đâu?", "  Học   Python ở đâu?\u200b ")
+    assert res.similarity_score == pytest.approx(1.0)
+    assert res.is_duplicate is True
+    assert detector.encoder.encode_calls == calls_before  # type: ignore[attr-defined]
+
+
+def test_duplicate_detector_with_cross_encoder_check_pair_and_rerank() -> None:
+    prep = TextPreprocessor(
+        PreprocessingConfig(
+            use_word_segmentation=False,
+            lowercase=False,
+            prefix="",
+            tokenizer_backend="auto",
+        )
+    )
+    enc = FakeEncoder(dim=16)
+    idx = FaissIndex(dim=16)
+    seed_questions = [
+        "Học lập trình Python ở đâu?",
+        "Không được học lập trình Python ở đâu?",
+    ]
+    idx.add(
+        enc.encode(prep.process_batch(seed_questions), normalize_embeddings=True),
+        [{"raw_text": q, "processed_text": q} for q in seed_questions],
+    )
+    ce = FakeCrossEncoder(threshold=0.55)
+    detector = DuplicateDetector(
+        preprocessor=prep,
+        encoder=enc,
+        index=idx,
+        threshold=0.9,
+        cross_encoder=ce,
+        candidate_k=25,
+    )
+    assert detector.threshold == pytest.approx(0.55)
+
+    r_ab = detector.check_pair("Học lập trình Python ở đâu?", "Học Python ở đâu?")
+    r_ba = detector.check_pair("Học Python ở đâu?", "Học lập trình Python ở đâu?")
+    assert r_ab.similarity_score == pytest.approx(r_ba.similarity_score)
+    assert ce.predict_calls == 2
+
+    neg = detector.check_pair(
+        "Học lập trình Python ở đâu?",
+        "Không học lập trình Python ở đâu?",
+    )
+    assert neg.is_duplicate is False
+
+    ranked = detector.search_duplicates("Học lập trình Python ở đâu?", top_k=2)
+    assert ranked[0].raw_text == "Học lập trình Python ở đâu?"
+    assert ranked[0].score > ranked[1].score
+
+
+def test_duplicate_detector_from_config_fails_fast_on_missing_cross_encoder(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    import sys
+    import types
+
+    class _FakeST(FakeEncoder):
+        def __init__(self, model_name: str, device: str = "cpu") -> None:
+            super().__init__(dim=16)
+            self.max_seq_length = 128
+
+        def get_sentence_embedding_dimension(self) -> int:
+            return self.dim
+
+    fake_st_mod = types.ModuleType("sentence_transformers")
+    fake_st_mod.SentenceTransformer = _FakeST
+    monkeypatch.setitem(sys.modules, "sentence_transformers", fake_st_mod)
+
+    monkeypatch.setenv("VIQP_CROSS_ENCODER", str(tmp_path / "missing_ce"))
+    with pytest.raises(FileNotFoundError, match="Cross-encoder"):
+        DuplicateDetector.from_config("configs/train_config.yaml", load_index=False)

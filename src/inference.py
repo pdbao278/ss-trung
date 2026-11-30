@@ -10,7 +10,7 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from src.config import load_config
+from src.config import load_config, load_cross_encoder_config
 from src.evaluate import EncoderProtocol
 from src.indexer import FaissIndex
 from src.preprocessing import TextPreprocessor
@@ -26,6 +26,15 @@ class PairVerifierProtocol(Protocol):
     threshold: float
 
     def predict(self, pairs: Sequence[tuple[str, str]]) -> np.ndarray: ...
+
+
+class CrossEncoderProtocol(Protocol):
+    """Protocol shared by PhoBERTCrossEncoder and test FakeCrossEncoder."""
+
+    threshold: float
+    model_name: str
+
+    def predict(self, pairs: Sequence[tuple[str, str]], batch_size: int = 32) -> np.ndarray: ...
 
 
 @dataclass(frozen=True)
@@ -61,11 +70,20 @@ class DuplicateDetector:
         threshold: float,
         reranker: RerankerProtocol | None = None,
         verifier: PairVerifierProtocol | None = None,
+        cross_encoder: CrossEncoderProtocol | None = None,
+        candidate_k: int = 30,
     ) -> None:
-        if reranker is not None and verifier is not None:
-            raise ValueError("Choose either a reranker or a pair verifier.")
+        active_stage2 = sum(
+            component is not None for component in (reranker, verifier, cross_encoder)
+        )
+        if active_stage2 > 1:
+            raise ValueError("Choose at most one of reranker, verifier, or cross_encoder.")
+        if candidate_k <= 0:
+            raise ValueError(f"candidate_k must be > 0, got {candidate_k}")
         if verifier is not None:
             threshold = verifier.threshold
+        elif cross_encoder is not None:
+            threshold = cross_encoder.threshold
         if not math.isfinite(float(threshold)):
             raise ValueError(f"threshold must be a finite number, got {threshold}")
         self.preprocessor = preprocessor
@@ -74,6 +92,8 @@ class DuplicateDetector:
         self.threshold = float(threshold)
         self.reranker = reranker
         self.verifier = verifier
+        self.cross_encoder = cross_encoder
+        self.candidate_k = int(candidate_k)
 
     @classmethod
     def from_config(
@@ -83,6 +103,7 @@ class DuplicateDetector:
         reranker: RerankerProtocol | None = None,
         *,
         load_verifier: bool = True,
+        load_cross_encoder: bool = True,
     ) -> DuplicateDetector:
         """Instantiate DuplicateDetector from project YAML config, artifacts, and FAISS index."""
         import torch
@@ -93,12 +114,39 @@ class DuplicateDetector:
 
         best_dir = Path(cfg.model.best_model_dir)
         verifier_path = os.getenv("VIQP_PAIR_VERIFIER") if load_verifier else None
+        cross_encoder_path = os.getenv("VIQP_CROSS_ENCODER") if load_cross_encoder else None
+        if verifier_path and cross_encoder_path:
+            raise ValueError("Cannot enable both VIQP_PAIR_VERIFIER and VIQP_CROSS_ENCODER.")
         if verifier_path and not Path(verifier_path).is_file():
             raise FileNotFoundError(f"Pair verifier not found: {verifier_path}")
         if verifier_path and not (best_dir / "model.safetensors").is_file():
             raise FileNotFoundError(f"Pair verifier requires the local checkpoint: {best_dir}")
-        model_path = str(best_dir) if best_dir.exists() else cfg.model.backbone_name
+        if cross_encoder_path and not Path(cross_encoder_path).is_dir():
+            raise FileNotFoundError(f"Cross-encoder checkpoint not found: {cross_encoder_path}")
+
         device = "cuda" if torch.cuda.is_available() else "cpu"
+        cross_encoder = None
+        candidate_k = 30
+        if cross_encoder_path:
+            from src.cross_encoder import PhoBERTCrossEncoder
+
+            ce_cfg_path = os.getenv(
+                "VIQP_CROSS_ENCODER_CONFIG", "configs/cross_encoder_config.yaml"
+            )
+            ce_cfg = load_cross_encoder_config(ce_cfg_path)
+            ce_preprocessor = TextPreprocessor.from_config(ce_cfg.preprocessing)
+            cross_encoder = PhoBERTCrossEncoder.load(
+                Path(cross_encoder_path),
+                preprocessor=ce_preprocessor,
+                expected_max_length=ce_cfg.model.max_length,
+                expected_truncation=ce_cfg.model.truncation,
+                expected_symmetry_mode=ce_cfg.model.symmetry_mode,
+                device=device,
+                fp16=ce_cfg.training.stage1.fp16,
+            )
+            candidate_k = ce_cfg.serving.candidate_k
+
+        model_path = str(best_dir) if best_dir.exists() else cfg.model.backbone_name
         encoder = SentenceTransformer(model_path, device=device)
         encoder.max_seq_length = cfg.model.max_seq_length
 
@@ -128,6 +176,8 @@ class DuplicateDetector:
             threshold=threshold,
             reranker=reranker,
             verifier=verifier,
+            cross_encoder=cross_encoder,
+            candidate_k=candidate_k,
         )
 
     def check_pair(
@@ -139,16 +189,30 @@ class DuplicateDetector:
         """Check whether two raw Vietnamese questions have duplicate intent."""
         clean_1 = self.preprocessor.clean(question_1)
         clean_2 = self.preprocessor.clean(question_2)
-        proc_1 = self.preprocessor.process(question_1)
-        proc_2 = self.preprocessor.process(question_2)
-
-        if not proc_1 or not proc_2:
+        if not clean_1 or not clean_2:
             raise ValueError("Both questions must contain non-empty text.")
 
         active_threshold = self.threshold if threshold is None else float(threshold)
         if not math.isfinite(active_threshold):
             raise ValueError(f"threshold must be a finite number, got {active_threshold}")
-        if self.verifier is not None:
+
+        if clean_1 == clean_2:
+            return PairCheckResult(
+                question_1=clean_1,
+                question_2=clean_2,
+                similarity_score=1.0,
+                is_duplicate=1.0 >= active_threshold,
+                threshold=active_threshold,
+            )
+
+        proc_1 = self.preprocessor.process(question_1)
+        proc_2 = self.preprocessor.process(question_2)
+        if not proc_1 or not proc_2:
+            raise ValueError("Both questions must contain non-empty text.")
+
+        if self.cross_encoder is not None:
+            score = float(self.cross_encoder.predict([(clean_1, clean_2)])[0])
+        elif self.verifier is not None:
             score = float(self.verifier.predict([(proc_1, proc_2)])[0])
         else:
             embs = np.asarray(
@@ -181,8 +245,9 @@ class DuplicateDetector:
         if top_k <= 0:
             raise ValueError(f"top_k must be > 0, got {top_k}")
 
+        clean_query = self.preprocessor.clean(query)
         proc_query = self.preprocessor.process(query)
-        if not proc_query:
+        if not clean_query or not proc_query:
             raise ValueError("Query must contain non-empty text.")
 
         if self.index.ntotal == 0:
@@ -198,9 +263,26 @@ class DuplicateDetector:
             dtype=np.float32,
         )[0]
 
-        candidate_count = max(top_k, 20) if self.verifier is not None else top_k
+        if self.cross_encoder is not None:
+            candidate_count = max(top_k, self.candidate_k)
+        elif self.verifier is not None:
+            candidate_count = max(top_k, 20)
+        else:
+            candidate_count = top_k
+
         raw_candidates = self.index.search(query_vec, top_k=candidate_count)
-        if self.verifier is not None and raw_candidates:
+        if self.cross_encoder is not None and raw_candidates:
+            pairs = [
+                (clean_query, str(candidate.get("raw_text", ""))) for candidate in raw_candidates
+            ]
+            scores = self.cross_encoder.predict(pairs)
+            raw_candidates = [
+                {**candidate, "score": float(score)}
+                for candidate, score in zip(raw_candidates, scores, strict=True)
+            ]
+            raw_candidates.sort(key=lambda candidate: candidate["score"], reverse=True)
+            raw_candidates = raw_candidates[:top_k]
+        elif self.verifier is not None and raw_candidates:
             pairs = [
                 (proc_query, self.preprocessor.process(str(candidate.get("raw_text", ""))))
                 for candidate in raw_candidates

@@ -1,0 +1,18 @@
+{
+  "model_name": "vinai/phobert-base-v2",
+  "stage": 1,
+  "max_length": 256,
+  "truncation": "longest_first",
+  "symmetry_mode": "canonical_sort",
+  "preprocess_config": {
+    "use_word_segmentation": true,
+    "lowercase": false,
+    "prefix": "",
+    "tokenizer_backend": "pyvi"
+  },
+  "segmenter": "pyvi",
+  "temperature": 2.0109310205867534,
+  "threshold": 0.8425540924072266,
+  "fingerprint": "08e44f46dbde64f4e87cd934b162c5e8d8a6adc72d37af7d8175e0e22ffdf053",
+  "artifact_version": 1
+}

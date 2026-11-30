@@ -6,7 +6,12 @@ from typing import Any
 import pytest
 import yaml
 
-from src.config import AppConfig, load_config
+from src.config import (
+    AppConfig,
+    CrossEncoderAppConfig,
+    load_config,
+    load_cross_encoder_config,
+)
 
 
 def _write_yaml(tmp_path: Path, data: dict[str, Any]) -> Path:
@@ -236,3 +241,102 @@ def test_load_config_rejects_bm25_skip_greater_or_equal_top_k(
 
     with pytest.raises(ValueError, match="bm25_skip_top_n"):
         load_config(cfg_path)
+
+
+def _base_cross_encoder_dict() -> dict[str, Any]:
+    return {
+        "seed": 42,
+        "preprocessing": {
+            "use_word_segmentation": True,
+            "lowercase": False,
+            "prefix": "",
+            "tokenizer_backend": "pyvi",
+        },
+        "model": {
+            "backbone_name": "vinai/phobert-base-v2",
+            "max_length": 256,
+            "truncation": "longest_first",
+            "symmetry_mode": "canonical_sort",
+            "output_dir": "artifacts/cross_encoder",
+            "stage1_dir": "artifacts/cross_encoder/stage1",
+            "best_model_dir": "artifacts/cross_encoder/best",
+        },
+        "data": {
+            "viepaws_dir": "data/ViePAWS",
+            "hard_pairs_path": "data/hard_pairs.json",
+            "viqp_processed_dir": "data/processed",
+            "viqp_train_max_pairs": 0,
+        },
+        "training": {
+            "stage1": {
+                "epochs": 4,
+                "batch_size": 16,
+                "grad_accum_steps": 2,
+                "learning_rate": 2.0e-5,
+                "warmup_ratio": 0.1,
+                "weight_decay": 0.01,
+                "fp16": True,
+                "bf16": False,
+                "bidirectional_augment": True,
+                "save_total_limit": 2,
+                "logging_steps": 50,
+            }
+        },
+        "evaluation": {
+            "batch_size": 32,
+            "reports_dir": "reports",
+            "fit_temperature": True,
+        },
+        "serving": {
+            "candidate_k": 30,
+            "use_as_reranker": True,
+        },
+    }
+
+
+def test_load_project_cross_encoder_config_successfully() -> None:
+    cfg = load_cross_encoder_config("configs/cross_encoder_config.yaml")
+
+    assert isinstance(cfg, CrossEncoderAppConfig)
+    assert cfg.seed == 42
+    assert cfg.preprocessing.tokenizer_backend == "pyvi"
+    assert cfg.preprocessing.lowercase is False
+    assert cfg.model.backbone_name == "vinai/phobert-base-v2"
+    assert cfg.model.max_length == 256
+    assert cfg.model.truncation == "longest_first"
+    assert cfg.model.symmetry_mode == "canonical_sort"
+    assert cfg.training.stage1.bidirectional_augment is True
+    assert cfg.serving.candidate_k >= 20
+
+
+@pytest.mark.parametrize(
+    ("section", "field", "bad_value", "pattern"),
+    [
+        ("model", "max_length", 0, "max_length"),
+        ("model", "max_length", 512, "max_length"),
+        ("model", "truncation", "invalid_trunc", "truncation"),
+        ("model", "symmetry_mode", "none", "symmetry_mode"),
+        ("data", "viqp_train_max_pairs", -1, "viqp_train_max_pairs"),
+        ("evaluation", "batch_size", 0, "evaluation.batch_size"),
+        ("serving", "candidate_k", 0, "candidate_k"),
+    ],
+)
+def test_load_cross_encoder_config_rejects_invalid_values(
+    tmp_path: Path, section: str, field: str, bad_value: Any, pattern: str
+) -> None:
+    raw = _base_cross_encoder_dict()
+    raw[section][field] = bad_value
+    cfg_path = _write_yaml(tmp_path, raw)
+
+    with pytest.raises(ValueError, match=pattern):
+        load_cross_encoder_config(cfg_path)
+
+
+def test_load_cross_encoder_config_rejects_invalid_stage1_training(tmp_path: Path) -> None:
+    raw = _base_cross_encoder_dict()
+    raw["training"]["stage1"]["fp16"] = True
+    raw["training"]["stage1"]["bf16"] = True
+    cfg_path = _write_yaml(tmp_path, raw)
+
+    with pytest.raises(ValueError, match="bf16"):
+        load_cross_encoder_config(cfg_path)

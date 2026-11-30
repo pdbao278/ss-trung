@@ -10,6 +10,16 @@ _MULTISPACE_RE = re.compile(r"\s+")
 _INVISIBLE_CHARS_RE = re.compile(r"[\u200b\u200c\u200d\ufeff\u00ad]")
 
 
+def remove_vietnamese_diacritics(text: str) -> str:
+    """Strip Vietnamese tone/vowel diacritics and convert đ/Đ to d/D for accent-drop augment."""
+    if not text:
+        return ""
+    decomposed = unicodedata.normalize("NFD", text)
+    stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    stripped = stripped.replace("đ", "d").replace("Đ", "D")
+    return unicodedata.normalize("NFC", stripped)
+
+
 def _load_pyvi_tokenizer() -> Callable[[str], str]:
     from pyvi import ViTokenizer
 
@@ -25,23 +35,29 @@ def _load_underthesea_tokenizer() -> Callable[[str], str]:
     return _tokenize
 
 
-def resolve_tokenizer(backend: str) -> Callable[[str], str]:
-    """Resolve a Vietnamese word-segmentation function for the requested backend."""
+def resolve_tokenizer_with_name(backend: str) -> tuple[str, Callable[[str], str]]:
+    """Resolve both concrete backend name and segmentation function."""
     if backend == "pyvi":
-        return _load_pyvi_tokenizer()
+        return "pyvi", _load_pyvi_tokenizer()
     if backend == "underthesea":
-        return _load_underthesea_tokenizer()
+        return "underthesea", _load_underthesea_tokenizer()
     if backend == "auto":
         try:
-            return _load_pyvi_tokenizer()
+            return "pyvi", _load_pyvi_tokenizer()
         except ImportError:
             try:
-                return _load_underthesea_tokenizer()
+                return "underthesea", _load_underthesea_tokenizer()
             except ImportError as exc:
                 raise ImportError(
                     "No Vietnamese word tokenizer installed. Install 'pyvi' or 'underthesea'."
                 ) from exc
     raise ValueError(f"Unsupported tokenizer_backend: {backend!r}")
+
+
+def resolve_tokenizer(backend: str) -> Callable[[str], str]:
+    """Resolve a Vietnamese word-segmentation function for the requested backend."""
+    _, fn = resolve_tokenizer_with_name(backend)
+    return fn
 
 
 class TextPreprocessor:
@@ -54,13 +70,21 @@ class TextPreprocessor:
     ) -> None:
         self.config = config
         if config.use_word_segmentation:
-            self._tokenizer_fn = (
-                tokenizer_fn
-                if tokenizer_fn is not None
-                else resolve_tokenizer(config.tokenizer_backend)
-            )
+            if tokenizer_fn is not None:
+                self._segmenter_name = "custom"
+                self._tokenizer_fn: Callable[[str], str] | None = tokenizer_fn
+            else:
+                self._segmenter_name, self._tokenizer_fn = resolve_tokenizer_with_name(
+                    config.tokenizer_backend
+                )
         else:
+            self._segmenter_name = "none"
             self._tokenizer_fn = None
+
+    @property
+    def segmenter_name(self) -> str:
+        """Return concrete word segmenter identifier used by this preprocessor."""
+        return self._segmenter_name
 
     @classmethod
     def from_config(cls, config: PreprocessingConfig) -> TextPreprocessor:

@@ -8,7 +8,7 @@ from src.config import PreprocessingConfig
 from src.indexer import FaissIndex
 from src.inference import DuplicateDetector
 from src.preprocessing import TextPreprocessor
-from tests.conftest import FakeEncoder
+from tests.conftest import FakeCrossEncoder, FakeEncoder
 
 
 def _build_test_client() -> TestClient:
@@ -244,3 +244,69 @@ def test_lifespan_initializes_detector_from_config(monkeypatch: pytest.MonkeyPat
         assert body["status"] == "ok"
         assert body["threshold"] == pytest.approx(0.58)
         assert body["index_size"] == 0
+
+
+def test_api_cross_encoder_mode_health_symmetry_and_rerank() -> None:
+    preprocessor = TextPreprocessor(
+        PreprocessingConfig(
+            use_word_segmentation=False,
+            lowercase=False,
+            prefix="",
+            tokenizer_backend="auto",
+        )
+    )
+    encoder = FakeEncoder(dim=16)
+    index = FaissIndex(dim=16)
+    seed_questions = [
+        "Học lập trình Python ở đâu?",
+        "Không được học lập trình Python ở đâu?",
+        "Giá vé máy bay đi Đà Nẵng bao nhiêu?",
+    ]
+    index.add(
+        encoder.encode(preprocessor.process_batch(seed_questions), normalize_embeddings=True),
+        [{"raw_text": q, "processed_text": q} for q in seed_questions],
+    )
+    ce = FakeCrossEncoder(threshold=0.55)
+    detector = DuplicateDetector(
+        preprocessor=preprocessor,
+        encoder=encoder,
+        index=index,
+        threshold=0.8,
+        cross_encoder=ce,
+        candidate_k=20,
+    )
+    app = create_app(detector=detector, model_name="sbert-v1")
+    client = TestClient(app)
+
+    health = client.get("/health").json()
+    assert health["mode"] == "cross_encoder"
+    assert health["cross_encoder_ready"] is True
+    assert health["cross_encoder_model"] == "fake-phobert-cross-encoder"
+    assert health["threshold"] == pytest.approx(0.55)
+
+    p1 = client.post(
+        "/api/v1/check-pair",
+        json={"question_1": "Học lập trình Python ở đâu?", "question_2": "Học Python ở đâu?"},
+    ).json()
+    p2 = client.post(
+        "/api/v1/check-pair",
+        json={"question_1": "Học Python ở đâu?", "question_2": "Học lập trình Python ở đâu?"},
+    ).json()
+    assert p1["similarity_score"] == pytest.approx(p2["similarity_score"])
+
+    search = client.post(
+        "/api/v1/search-duplicates",
+        json={"query": "Học lập trình Python ở đâu?", "top_k": 2},
+    ).json()
+    assert search["candidates"][0]["raw_text"] == "Học lập trình Python ở đâu?"
+    assert search["candidates"][0]["score"] > search["candidates"][1]["score"]
+
+
+def test_api_lifespan_fails_fast_when_cross_encoder_invalid(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    monkeypatch.setenv("VIQP_CROSS_ENCODER", str(tmp_path / "nonexistent_ce"))
+    app = create_app(detector=None, config_path="configs/train_config.yaml")
+    with pytest.raises(FileNotFoundError, match="Cross-encoder"):
+        with TestClient(app):
+            pass

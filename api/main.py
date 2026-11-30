@@ -58,11 +58,28 @@ def create_app(
     @application.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:
         det = _get_detector()
+        cross_encoder = getattr(det, "cross_encoder", None)
+        verifier = getattr(det, "verifier", None)
+        if cross_encoder is not None:
+            mode = "cross_encoder"
+            ce_ready = True
+            ce_model = getattr(cross_encoder, "model_name", None)
+        elif verifier is not None:
+            mode = "pair_verifier"
+            ce_ready = False
+            ce_model = None
+        else:
+            mode = "sbert"
+            ce_ready = False
+            ce_model = None
         return HealthResponse(
             status="ok",
             model_name=str(application.state.model_name),
             threshold=det.threshold,
             index_size=det.index.ntotal,
+            mode=mode,
+            cross_encoder_ready=ce_ready,
+            cross_encoder_model=ce_model,
         )
 
     @application.post("/api/v1/check-pair", response_model=CheckPairResponse)

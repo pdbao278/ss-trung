@@ -22,6 +22,9 @@ class HealthResponse(BaseModel):
     model_name: str
     threshold: float
     index_size: int
+    mode: str = "sbert"
+    cross_encoder_ready: bool = False
+    cross_encoder_model: str | None = None
 
 
 class CheckPairRequest(BaseModel):

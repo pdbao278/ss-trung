@@ -61,3 +61,59 @@ def simple_preprocessor() -> TextPreprocessor:
             tokenizer_backend="auto",
         )
     )
+
+
+class FakeCrossEncoder:
+    """Deterministic lightweight cross-encoder double for fast unit/integration tests."""
+
+    def __init__(
+        self,
+        threshold: float = 0.5,
+        temperature: float = 1.0,
+        symmetry_mode: str = "canonical_sort",
+        model_name: str = "fake-phobert-cross-encoder",
+        preprocessor: TextPreprocessor | None = None,
+    ) -> None:
+        self.threshold = float(threshold)
+        self.temperature = float(temperature)
+        self.symmetry_mode = symmetry_mode
+        self.model_name = model_name
+        self.preprocessor = preprocessor
+        self.predict_calls: int = 0
+
+    def predict(self, pairs: Sequence[tuple[str, str]], batch_size: int = 32) -> np.ndarray:
+        del batch_size
+        self.predict_calls += 1
+        scores = np.zeros(len(pairs), dtype=np.float32)
+        neg_words = {"không", "chưa", "chẳng", "chả"}
+        for idx, (s1, s2) in enumerate(pairs):
+            a = self.preprocessor.clean(s1) if self.preprocessor is not None else s1.strip()
+            b = self.preprocessor.clean(s2) if self.preprocessor is not None else s2.strip()
+            if a == b and a:
+                scores[idx] = 1.0
+                continue
+            toks_a = set(a.lower().replace("_", " ").split())
+            toks_b = set(b.lower().replace("_", " ").split())
+            union = toks_a | toks_b
+            jaccard = len(toks_a & toks_b) / len(union) if union else 0.0
+            neg_a = len(toks_a & neg_words) % 2
+            neg_b = len(toks_b & neg_words) % 2
+            logit = 4.0 * (jaccard - 0.45) - (3.5 if neg_a != neg_b else 0.0)
+            scores[idx] = float(1.0 / (1.0 + np.exp(-logit / self.temperature)))
+        return scores
+
+    def rerank(
+        self, query: str, candidates: Sequence[dict[str, object]]
+    ) -> list[dict[str, object]]:
+        pairs = [(query, str(cand.get("raw_text", ""))) for cand in candidates]
+        scores = self.predict(pairs)
+        reranked = [
+            {**cand, "score": float(score)} for cand, score in zip(candidates, scores, strict=True)
+        ]
+        reranked.sort(key=lambda item: float(item["score"]), reverse=True)
+        return reranked
+
+
+@pytest.fixture
+def fake_cross_encoder() -> FakeCrossEncoder:
+    return FakeCrossEncoder()

@@ -5,7 +5,7 @@ import unicodedata
 import pytest
 
 from src.config import PreprocessingConfig
-from src.preprocessing import TextPreprocessor, resolve_tokenizer
+from src.preprocessing import TextPreprocessor, remove_vietnamese_diacritics, resolve_tokenizer
 
 
 def test_nfc_and_nfd_vietnamese_normalize_identically() -> None:
@@ -213,3 +213,42 @@ def test_process_returns_empty_string_if_tokenizer_produces_only_whitespace() ->
     )
 
     assert preprocessor.process("Câu hỏi mẫu") == ""
+
+
+def test_segmenter_name_reports_concrete_backend() -> None:
+    prep_off = TextPreprocessor(
+        PreprocessingConfig(
+            use_word_segmentation=False,
+            lowercase=False,
+            prefix="",
+            tokenizer_backend="pyvi",
+        )
+    )
+    assert prep_off.segmenter_name == "none"
+
+    prep_pyvi = TextPreprocessor(
+        PreprocessingConfig(
+            use_word_segmentation=True,
+            lowercase=False,
+            prefix="",
+            tokenizer_backend="auto",
+        )
+    )
+    assert prep_pyvi.segmenter_name == "pyvi"
+
+    prep_custom = TextPreprocessor(
+        PreprocessingConfig(
+            use_word_segmentation=True,
+            lowercase=False,
+            prefix="",
+            tokenizer_backend="auto",
+        ),
+        tokenizer_fn=lambda text: text,
+    )
+    assert prep_custom.segmenter_name == "custom"
+
+
+def test_remove_vietnamese_diacritics_handles_tone_marks_and_d_stroke() -> None:
+    raw = "Đổi mật khẩu ở đâu vậy? ĐẶNG THỊ ÁNH"
+    assert remove_vietnamese_diacritics(raw) == "Doi mat khau o dau vay? DANG THI ANH"
+    assert remove_vietnamese_diacritics("") == ""

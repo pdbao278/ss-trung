@@ -1,0 +1,372 @@
+{
+  "with_segmentation": {
+    "summary": {
+      "stage": 1,
+      "segmenter": "pyvi",
+      "use_word_segmentation": true,
+      "temperature": 1.2030739036775593,
+      "threshold": 0.49717167019844055,
+      "best_dev_f1_calibrated": 0.9054905490549054,
+      "checkpoint_dir": "artifacts\\cross_encoder\\ablation\\with_segmentation"
+    },
+    "dev_eval": {
+      "stage": 1,
+      "split": "dev",
+      "model_name": "vinai/phobert-base-v2",
+      "temperature": 1.2030739036775593,
+      "threshold": 0.49717167019844055,
+      "dev_viepaws": {
+        "threshold": 0.49717167019844055,
+        "f1": 0.9054905490549054,
+        "precision": 0.8824561403508772,
+        "recall": 0.9297597042513863,
+        "accuracy": 0.9050632911392406,
+        "fpr": 0.11858407079646018,
+        "roc_auc": 0.9641764677015687,
+        "pr_auc": 0.9603377983430887,
+        "tp": 503,
+        "fp": 67,
+        "tn": 498,
+        "fn": 38,
+        "num_pairs": 1106,
+        "num_positives": 541,
+        "num_negatives": 565
+      },
+      "hard_pairs_val": {
+        "overall": {
+          "threshold": 0.49717167019844055,
+          "f1": 0.5714285714285714,
+          "precision": 0.6666666666666666,
+          "recall": 0.5,
+          "accuracy": 0.625,
+          "fpr": 0.25,
+          "roc_auc": 0.625,
+          "pr_auc": 0.5958284709929447,
+          "tp": 6,
+          "fp": 3,
+          "tn": 9,
+          "fn": 6,
+          "num_pairs": 24,
+          "num_positives": 12,
+          "num_negatives": 12
+        },
+        "by_category": {
+          "condition": {
+            "threshold": 0.49717167019844055,
+            "f1": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "accuracy": 1.0,
+            "fpr": 0.0,
+            "roc_auc": 1.0,
+            "pr_auc": 1.0,
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "num_pairs": 4,
+            "num_positives": 2,
+            "num_negatives": 2
+          },
+          "negation": {
+            "threshold": 0.49717167019844055,
+            "f1": 0.4,
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "accuracy": 0.5,
+            "fpr": 0.3333333333333333,
+            "roc_auc": 0.4444444444444445,
+            "pr_auc": 0.5333333333333333,
+            "tp": 1,
+            "fp": 1,
+            "tn": 2,
+            "fn": 2,
+            "num_pairs": 6,
+            "num_positives": 3,
+            "num_negatives": 3
+          },
+          "quantity": {
+            "threshold": 0.49717167019844055,
+            "f1": 0.6666666666666666,
+            "precision": 1.0,
+            "recall": 0.5,
+            "accuracy": 0.75,
+            "fpr": 0.0,
+            "roc_auc": 0.75,
+            "pr_auc": 0.8333333333333333,
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "num_pairs": 4,
+            "num_positives": 2,
+            "num_negatives": 2
+          },
+          "scope": {
+            "threshold": 0.49717167019844055,
+            "f1": 0.5,
+            "precision": 0.5,
+            "recall": 0.5,
+            "accuracy": 0.5,
+            "fpr": 0.5,
+            "roc_auc": 0.75,
+            "pr_auc": 0.8333333333333333,
+            "tp": 1,
+            "fp": 1,
+            "tn": 1,
+            "fn": 1,
+            "num_pairs": 4,
+            "num_positives": 2,
+            "num_negatives": 2
+          },
+          "time": {
+            "threshold": 0.49717167019844055,
+            "f1": 0.4,
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "accuracy": 0.5,
+            "fpr": 0.3333333333333333,
+            "roc_auc": 0.4444444444444445,
+            "pr_auc": 0.5555555555555556,
+            "tp": 1,
+            "fp": 1,
+            "tn": 2,
+            "fn": 2,
+            "num_pairs": 6,
+            "num_positives": 3,
+            "num_negatives": 3
+          }
+        }
+      },
+      "standard_logic_examples": [
+        {
+          "category": "condition",
+          "sentence1": "Chưa đóng học phí thì đăng ký môn được không?",
+          "sentence2": "Chưa đóng học phí thì có được đăng ký môn học không?",
+          "label": 1,
+          "score": 0.8795217275619507,
+          "pred": 1
+        },
+        {
+          "category": "negation",
+          "sentence1": "Chưa đóng học phí thì đăng ký môn được không?",
+          "sentence2": "Đã đóng học phí thì có được đăng ký môn học không?",
+          "label": 0,
+          "score": 0.15911290049552917,
+          "pred": 0
+        },
+        {
+          "category": "paraphrase",
+          "sentence1": "Đổi mật khẩu ở đâu vậy?",
+          "sentence2": "Muốn đổi mật khẩu thì vào đâu vậy?",
+          "label": 1,
+          "score": 0.808893620967865,
+          "pred": 1
+        },
+        {
+          "category": "scope",
+          "sentence1": "Máy tính HP còn bảo hành không?",
+          "sentence2": "Máy tính HP còn được đổi trả không?",
+          "label": 0,
+          "score": 0.09817873686552048,
+          "pred": 0
+        },
+        {
+          "category": "time",
+          "sentence1": "Thư viện mở cửa mấy giờ?",
+          "sentence2": "Thư viện đóng cửa lúc mấy giờ vậy?",
+          "label": 0,
+          "score": 0.5762726664543152,
+          "pred": 1
+        }
+      ]
+    }
+  },
+  "without_segmentation": {
+    "summary": {
+      "stage": 1,
+      "segmenter": "none",
+      "use_word_segmentation": false,
+      "train_size": 17714,
+      "dev_size": 1106,
+      "best_epoch": 1,
+      "best_dev_f1_raw": 0.8683522231909329,
+      "best_dev_f1_calibrated": 0.8683522231909329,
+      "temperature": 1.2776021889974396,
+      "threshold": 0.3861115872859955,
+      "checkpoint_dir": "artifacts\\cross_encoder\\ablation\\without_segmentation"
+    },
+    "dev_eval": {
+      "stage": 1,
+      "split": "dev",
+      "model_name": "vinai/phobert-base-v2",
+      "temperature": 1.2776021889974396,
+      "threshold": 0.3861115872859955,
+      "dev_viepaws": {
+        "threshold": 0.3861115872859955,
+        "f1": 0.8693379790940766,
+        "precision": 0.8220757825370676,
+        "recall": 0.922365988909427,
+        "accuracy": 0.864376130198915,
+        "fpr": 0.1911504424778761,
+        "roc_auc": 0.9364565782801433,
+        "pr_auc": 0.9348809454835239,
+        "tp": 499,
+        "fp": 108,
+        "tn": 457,
+        "fn": 42,
+        "num_pairs": 1106,
+        "num_positives": 541,
+        "num_negatives": 565
+      },
+      "hard_pairs_val": {
+        "overall": {
+          "threshold": 0.3861115872859955,
+          "f1": 0.23529411764705882,
+          "precision": 0.4,
+          "recall": 0.16666666666666666,
+          "accuracy": 0.4583333333333333,
+          "fpr": 0.25,
+          "roc_auc": 0.5277777777777778,
+          "pr_auc": 0.5078161787043366,
+          "tp": 2,
+          "fp": 3,
+          "tn": 9,
+          "fn": 10,
+          "num_pairs": 24,
+          "num_positives": 12,
+          "num_negatives": 12
+        },
+        "by_category": {
+          "condition": {
+            "threshold": 0.3861115872859955,
+            "f1": 0.5,
+            "precision": 0.5,
+            "recall": 0.5,
+            "accuracy": 0.5,
+            "fpr": 0.5,
+            "roc_auc": 0.5,
+            "pr_auc": 0.5833333333333333,
+            "tp": 1,
+            "fp": 1,
+            "tn": 1,
+            "fn": 1,
+            "num_pairs": 4,
+            "num_positives": 2,
+            "num_negatives": 2
+          },
+          "negation": {
+            "threshold": 0.3861115872859955,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "accuracy": 0.3333333333333333,
+            "fpr": 0.3333333333333333,
+            "roc_auc": 0.5555555555555556,
+            "pr_auc": 0.5888888888888889,
+            "tp": 0,
+            "fp": 1,
+            "tn": 2,
+            "fn": 3,
+            "num_pairs": 6,
+            "num_positives": 3,
+            "num_negatives": 3
+          },
+          "quantity": {
+            "threshold": 0.3861115872859955,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "accuracy": 0.5,
+            "fpr": 0.0,
+            "roc_auc": 0.75,
+            "pr_auc": 0.8333333333333333,
+            "tp": 0,
+            "fp": 0,
+            "tn": 2,
+            "fn": 2,
+            "num_pairs": 4,
+            "num_positives": 2,
+            "num_negatives": 2
+          },
+          "scope": {
+            "threshold": 0.3861115872859955,
+            "f1": 0.5,
+            "precision": 0.5,
+            "recall": 0.5,
+            "accuracy": 0.5,
+            "fpr": 0.5,
+            "roc_auc": 0.5,
+            "pr_auc": 0.5833333333333333,
+            "tp": 1,
+            "fp": 1,
+            "tn": 1,
+            "fn": 1,
+            "num_pairs": 4,
+            "num_positives": 2,
+            "num_negatives": 2
+          },
+          "time": {
+            "threshold": 0.3861115872859955,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "accuracy": 0.5,
+            "fpr": 0.0,
+            "roc_auc": 0.5555555555555556,
+            "pr_auc": 0.7,
+            "tp": 0,
+            "fp": 0,
+            "tn": 3,
+            "fn": 3,
+            "num_pairs": 6,
+            "num_positives": 3,
+            "num_negatives": 3
+          }
+        }
+      },
+      "standard_logic_examples": [
+        {
+          "category": "condition",
+          "sentence1": "Chưa đóng học phí thì đăng ký môn được không?",
+          "sentence2": "Chưa đóng học phí thì có được đăng ký môn học không?",
+          "label": 1,
+          "score": 0.8306547403335571,
+          "pred": 1
+        },
+        {
+          "category": "negation",
+          "sentence1": "Chưa đóng học phí thì đăng ký môn được không?",
+          "sentence2": "Đã đóng học phí thì có được đăng ký môn học không?",
+          "label": 0,
+          "score": 0.2537846863269806,
+          "pred": 0
+        },
+        {
+          "category": "paraphrase",
+          "sentence1": "Đổi mật khẩu ở đâu vậy?",
+          "sentence2": "Muốn đổi mật khẩu thì vào đâu vậy?",
+          "label": 1,
+          "score": 0.6209074854850769,
+          "pred": 1
+        },
+        {
+          "category": "scope",
+          "sentence1": "Máy tính HP còn bảo hành không?",
+          "sentence2": "Máy tính HP còn được đổi trả không?",
+          "label": 0,
+          "score": 0.0945347249507904,
+          "pred": 0
+        },
+        {
+          "category": "time",
+          "sentence1": "Thư viện mở cửa mấy giờ?",
+          "sentence2": "Thư viện đóng cửa lúc mấy giờ vậy?",
+          "label": 0,
+          "score": 0.48793959617614746,
+          "pred": 1
+        }
+      ]
+    }
+  }
+}
